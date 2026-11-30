@@ -17,3 +17,16 @@ new assets/
 
 # Gambar placeholder produk dummy (lokal)
 assets/images/products/dummy-*
+
+# File yang diupload lewat website (admin & pembeli).
+# Auto-deploy Hostinger menghapus file yang TIDAK dikenal git setiap push,
+# tapi membiarkan file yang di-ignore (seperti config/secrets.php).
+# Jadi semua hasil upload di-ignore supaya tidak ikut terhapus saat deploy.
+# (File lama dengan nama serupa yang sudah ada di repo tetap ter-track.)
+assets/images/products/product_*
+assets/images/hero/hero_*
+assets/images/home/home_*
+assets/images/lookbook/lookbook_*
+uploads/blogs/blog_*
+uploads/payment-proofs/proof-*
+invoices/
