@@ -1,19 +1,26 @@
-# Rahasia: config/secrets.php (produksi) di-upload manual ke Hostinger lewat File Manager,
-# config/secrets.local.php untuk XAMPP. Dua-duanya JANGAN di-commit.
-config/secrets.php
-config/secrets.local.php
-
-# Log & berkas yang dibuat server
-error_log
 *.log
-.user.ini
-php.ini
+.DS_Store
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.fleet
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+Homestead.json
+Homestead.yaml
+Thumbs.db
 
-# Folder drop aset mentah dari client (1+ GB) — jangan di-commit
-new assets/
-
-# Izin Claude Code khusus komputer ini
-.claude/settings.local.json
-
-# Gambar placeholder produk dummy (lokal)
-assets/images/products/dummy-*
+# Upload pengguna (bukti bayar, foto blog) tetap di server, tidak di-commit ulang
