@@ -57,9 +57,13 @@ function uploadImage(array $file, string $uploadDir, string $uploadBasePath): ?s
     return $uploadBasePath . $filename;
 }
 
+// Kategori tanpa ukuran (has_size = 0) otomatis pakai satu baris "One Size".
+// Kalau kolom has_size belum ada, semua kategori dianggap punya ukuran (perilaku lama).
+$hasSizeCol = columnExists($pdo, 'categories', 'has_size');
+
 try {
     $categories = $pdo->query(
-        'SELECT id, name, slug
+        'SELECT id, name, slug, ' . ($hasSizeCol ? 'COALESCE(has_size, 0)' : '1') . ' AS has_size
          FROM categories
          ORDER BY FIELD(slug, "fashion", "perfume", "experimental-works"), name ASC'
     )->fetchAll(PDO::FETCH_ASSOC);
@@ -76,6 +80,22 @@ try {
     if ($error === '') {
         $error = 'Sizes table is not ready. Please run the sizes migration SQL first.';
     }
+}
+
+$categoryHasSize = [];
+foreach ($categories as $category) {
+    $categoryHasSize[(int) $category['id']] = (int) $category['has_size'] === 1;
+}
+
+// ID ukuran "One Size" (dibuat kalau belum ada)
+function oneSizeId(PDO $pdo): int
+{
+    $stmt = $pdo->query("SELECT id FROM sizes WHERE LOWER(TRIM(name)) IN ('one size', 'onesize', 'default') ORDER BY id ASC LIMIT 1");
+    $id = (int) $stmt->fetchColumn();
+    if ($id > 0) return $id;
+    $pdo->prepare('INSERT INTO sizes (name, sort_order) VALUES (:name, :sort)')
+        ->execute(['name' => 'One Size', 'sort' => 99]);
+    return (int) $pdo->lastInsertId();
 }
 
 // Determine edit mode: via GET ?edit=ID, ?delete=ID, or hidden product_id on POST
@@ -325,6 +345,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $sizeIds = $_POST['size_id'] ?? [];
                 $stocks  = $_POST['stock'] ?? [];
                 $isActives = $_POST['is_active'] ?? [];
+
+                // Kategori tanpa ukuran: abaikan baris ukuran, simpan satu baris One Size
+                if (isset($categoryHasSize[$categoryId]) && !$categoryHasSize[$categoryId]) {
+                    $sizeIds   = [oneSizeId($pdo)];
+                    $stocks    = [max(0, (int) ($_POST['one_size_stock'] ?? 0))];
+                    $isActives = [0 => 1];
+                }
                 $colorNames = $_POST['color_name'] ?? [];
                 $colorHexes = $_POST['color_hex'] ?? [];
                 $seenVariants = [];
@@ -876,7 +903,7 @@ try {
                     $selectedCategory = (string) old('category_id', $editProduct['category_id'] ?? '');
                     foreach ($categories as $category):
                   ?>
-                    <option value="<?= (int) $category['id'] ?>" data-slug="<?= htmlspecialchars(strtolower((string) $category['slug'])) ?>"
+                    <option value="<?= (int) $category['id'] ?>" data-slug="<?= htmlspecialchars(strtolower((string) $category['slug'])) ?>" data-has-size="<?= (int) $category['has_size'] === 1 ? '1' : '0' ?>"
                       <?= $selectedCategory === (string) $category['id'] ? 'selected' : '' ?>>
                       <?= htmlspecialchars($category['name']) ?>
                     </option>
@@ -962,13 +989,25 @@ try {
                 </div>
               </div>
 
+              <!-- Stock for categories without sizes (saved as One Size) -->
+              <?php
+                $oneSizeStockDefault = 0;
+                foreach ($editProductSizes as $ps) { $oneSizeStockDefault += (int) $ps['stock']; }
+              ?>
+              <div class="form-group-full" id="oneSizeBlock" hidden>
+                <label class="form-label" for="one_size_stock">Stock</label>
+                <input type="number" id="one_size_stock" name="one_size_stock" min="0" class="form-input"
+                       value="<?= htmlspecialchars((string) old('one_size_stock', $oneSizeStockDefault)) ?>">
+                <span class="form-hint">This category has no sizes, so you only need to fill in the stock.</span>
+              </div>
+
               <!-- Product Sizes Section -->
-              <div class="form-group-full">
+              <div class="form-group-full" id="sizesBlock">
                 <div class="section-head">
                   <span>Product Sizes</span>
                   <span>Stock & Availability</span>
                 </div>
-                <p class="form-hint" style="margin:10px 0">Each row is one size with its own stock. For products without sizes (e.g. eyewear) use a single &quot;One Size&quot; row.</p>
+                <p class="form-hint" style="margin:10px 0">Each row is one size with its own stock.</p>
                 <div id="sizeEntriesContainer">
                   <?php
                     // If editing, show existing sizes; otherwise show one empty entry
@@ -1156,6 +1195,26 @@ try {
       }
       catSelect.addEventListener('change', syncNew);
       syncNew();
+    })();
+
+    // Kategori tanpa ukuran: sembunyikan baris ukuran, cukup isi stok (disimpan sebagai One Size)
+    (function () {
+      const catSelect  = document.getElementById('category_id');
+      const sizesBlock = document.getElementById('sizesBlock');
+      const oneBlock   = document.getElementById('oneSizeBlock');
+      if (!catSelect || !sizesBlock || !oneBlock) return;
+      function syncSizes() {
+        const opt = catSelect.options[catSelect.selectedIndex];
+        const noSize = !!(opt && opt.value && opt.dataset.hasSize === '0');
+        sizesBlock.hidden = noSize;
+        oneBlock.hidden = !noSize;
+        // disabled = tidak ikut dikirim & tidak dicek "required"
+        sizesBlock.querySelectorAll('select, input').forEach(el => { el.disabled = noSize; });
+        oneBlock.querySelectorAll('input').forEach(el => { el.disabled = !noSize; el.required = noSize; });
+      }
+      catSelect.addEventListener('change', syncSizes);
+      document.getElementById('addSizeBtn').addEventListener('click', () => setTimeout(syncSizes));
+      syncSizes();
     })();
 
     // Size management

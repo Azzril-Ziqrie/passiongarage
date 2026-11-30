@@ -127,10 +127,15 @@ foreach ($availableSizes as $v) {
 }
 if ($selectedVariant === null && !$isSoldOut) $selectedVariant = $availableSizes[0];
 
-$selectedSize = $selectedVariant ? $selectedVariant['name'] : '';
+// Produk yang hanya punya "One Size": jangan tampilkan pilihan/nama ukuran ke pembeli
+$isOneSizeName = fn($n) => in_array(strtolower(trim((string)$n)), ['one size', 'onesize', 'default'], true);
+$isOneSizeOnly = $productSizes && count(array_filter($productSizes, fn($s) => !$isOneSizeName($s['name']))) === 0;
+if ($isOneSizeOnly) $hasSizeSelector = false;
+
+$selectedSize = ($selectedVariant && !$isOneSizeName($selectedVariant['name'])) ? $selectedVariant['name'] : '';
 $selectedProductSizeId = $selectedVariant ? (int)$selectedVariant['product_size_id'] : null;
 $variantData = array_map(fn($v) => [
-    'id' => (int)$v['product_size_id'], 'size' => (string)$v['name'],
+    'id' => (int)$v['product_size_id'], 'size' => $isOneSizeName($v['name']) ? '' : (string)$v['name'],
     'color' => trim((string)($v['color_name'] ?? '')), 'stock' => (int)$v['stock'],
 ], $availableSizes);
 
