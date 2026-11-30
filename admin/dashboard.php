@@ -145,7 +145,7 @@ $navGroups = [
         ['dashboard-site-lock.php', 'i-key', 'Site lock', null],
         ['dashboard-home-media.php', 'i-grid', 'Homepage media', null],
         ['lookbook.php', 'i-book', 'Lookbook', null],
-        ['dashboard-blogs.php', 'i-doc', 'Research / Blog', null],
+        ['dashboard-blogs.php', 'i-doc', 'Blogs', null],
     ],
     'Account' => [
         ['#change-password', 'i-key', 'Change password', null],

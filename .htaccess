@@ -11,6 +11,10 @@
     RewriteCond %{THE_REQUEST} ^(GET|HEAD)\s/+(.*?/)?index(\.php)?(\?\S*)?\sHTTP/ [NC]
     RewriteRule ^ /%2 [R=301,L]
 
+    # 0b) Alamat lama halaman artikel -> /blogs (?id ikut): /research, /blog, /blog.php?id=5, dst.
+    RewriteCond %{THE_REQUEST} ^(GET|HEAD)\s/+((?:[^?\s]*/)?)(?:research|blog)(?:\.php)?[?\s] [NC]
+    RewriteRule ^ /%2blogs [R=301,L]
+
     # 1) Browser GET to any .php URL -> same URL without the extension
     #    (/shop.php -> /shop, /product.php?slug=abc -> /product?slug=abc).
     #    GET/HEAD only: POST requests (forms, PayPal, webhooks, AJAX) keep

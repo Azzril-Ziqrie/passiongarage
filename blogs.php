@@ -28,7 +28,7 @@ if (tableExists($pdo, 'blogs')) {
 }
 
 /** Teks artikel: paragraf dipisah baris kosong. */
-function researchParagraphs(?string $text): void
+function blogsParagraphs(?string $text): void
 {
     foreach (preg_split('/\R{2,}/', trim((string)$text)) as $para) {
         if (trim($para) !== '') {
@@ -38,37 +38,37 @@ function researchParagraphs(?string $text): void
 }
 
 siteHeadOpen([
-    'title'       => $article ? (string)$article['title'] : 'Research',
-    'description' => 'Notes and research from ' . BRAND_NAME . '.',
+    'title'       => $article ? (string)$article['title'] : 'Blogs',
+    'description' => 'Stories and notes from ' . BRAND_NAME . '.',
     'css'         => ['assets/css/pages.css'],
 ]);
-siteBodyOpen(['bodyClass' => 'page-research', 'searchAction' => 'shop.php']);
+siteBodyOpen(['bodyClass' => 'page-blogs', 'searchAction' => 'shop.php']);
 ?>
   <main class="page-main">
     <article class="doc-body">
       <?php if ($article): ?>
         <header class="doc-head reveal">
-          <p class="doc-eyebrow"><a href="research.php">Research</a></p>
+          <p class="doc-eyebrow"><a href="blogs.php">Blogs</a></p>
           <h1 class="doc-title"><?= esc($article['title']) ?></h1>
           <?php if (!empty($article['subtitle'])): ?><p class="doc-eyebrow"><?= esc($article['subtitle']) ?></p><?php endif; ?>
         </header>
         <?php if (!empty($article['main_image'])): ?>
           <p class="doc-text reveal"><img src="<?= esc($article['main_image']) ?>" alt="<?= esc($article['title']) ?>" style="width:100%;height:auto;display:block"></p>
         <?php endif; ?>
-        <?php researchParagraphs($article['content']); ?>
-        <?php researchParagraphs($article['extra_text']); ?>
+        <?php blogsParagraphs($article['content']); ?>
+        <?php blogsParagraphs($article['extra_text']); ?>
         <?php foreach ($gallery as $img): ?>
           <p class="doc-text reveal"><img src="<?= esc($img) ?>" alt="" loading="lazy" style="width:100%;height:auto;display:block"></p>
         <?php endforeach; ?>
         <?php if (!empty($article['author'])): ?><p class="doc-text reveal"><?= esc($article['author']) ?></p><?php endif; ?>
       <?php else: ?>
         <header class="doc-head reveal">
-          <p class="doc-eyebrow">Research</p>
-          <h1 class="doc-title">Notes &amp; Research</h1>
+          <p class="doc-eyebrow">Blogs</p>
+          <h1 class="doc-title">Blogs</h1>
         </header>
         <?php foreach ($articles as $a): ?>
           <p class="doc-text reveal">
-            <a href="research.php?id=<?= (int)$a['id'] ?>"><?= esc($a['title']) ?></a>
+            <a href="blogs.php?id=<?= (int)$a['id'] ?>"><?= esc($a['title']) ?></a>
             <?php if (!empty($a['subtitle'])): ?><br><?= esc($a['subtitle']) ?><?php endif; ?>
           </p>
         <?php endforeach; ?>

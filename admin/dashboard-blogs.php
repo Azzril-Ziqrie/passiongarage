@@ -118,7 +118,7 @@ if ($blogsTableReady && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['a
                             }
                         }
                     }
-                    $message = 'Blog article created successfully.';
+                    $message = 'Article created successfully.';
                 } else {
                     $id = (int) ($_POST['id'] ?? 0);
                     if ($id <= 0) {
@@ -175,7 +175,7 @@ if ($blogsTableReady && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['a
                                     }
                                 }
                             }
-                            $message = 'Blog article updated successfully.';
+                            $message = 'Article updated successfully.';
                         }
                     }
                 }
@@ -254,7 +254,7 @@ if ($blogsTableReady) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Research / Blog Manager — <?= htmlspecialchars(BRAND_NAME) ?> Admin</title>
+  <title>Blogs Manager — <?= htmlspecialchars(BRAND_NAME) ?> Admin</title>
   <style>
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
@@ -383,15 +383,15 @@ if ($blogsTableReady) {
       <span class="brand"><span class="brand__name"><?= htmlspecialchars(BRAND_NAME) ?></span></span>
     </a>
     <div class="topbar__right">
-      <a href="../research" class="nav-link">View Research Page</a>
+      <a href="../blogs" class="nav-link">View Blogs Page</a>
     </div>
   </header>
   <main class="wrap">
     <section class="hero">
       <div class="eyebrow"><?= htmlspecialchars(BRAND_NAME) ?> Admin</div>
-      <h1 class="headline">Research / Blog Articles</h1>
+      <h1 class="headline">Blogs</h1>
       <p class="subcopy">
-        Create and manage articles shown on the public research page. Upload a main image, write the article content, and add gallery images to enrich each post.
+        Create and manage articles shown on the public Blogs page. Upload a main image, write the article content, and add gallery images to enrich each post.
       </p>
       <div class="hero-actions">
         <a href="dashboard.php" class="btn-secondary">Back to Dashboard</a>
