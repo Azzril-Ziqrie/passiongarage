@@ -203,7 +203,7 @@
 
               <div class="form-group">
                 <label for="button_link">Button Link</label>
-                <input type="text" name="button_link" id="button_link" class="form-input" value="{{ (string) ($editing['button_link'] ?? '') }}" placeholder="e.g. shop.php or https://...">
+                <input type="text" name="button_link" id="button_link" class="form-input" value="{{ (string) ($editing['button_link'] ?? '') }}" placeholder="e.g. shop or https://...">
               </div>
 
               <div class="form-group">
@@ -268,7 +268,7 @@
                         @if (!empty($s['button_text']))
                           {{ (string) $s['button_text'] }}
                           @if (!empty($s['button_link']))
-                            <br><a href="{{ (string) $s['button_link'] }}" target="_blank" style="font-size:11px;color:#888;">{{ (string) $s['button_link'] }}</a>
+                            <br><a href="{{ preg_match('~^(https?:)?//~i', (string) $s['button_link']) ? (string) $s['button_link'] : url(ltrim((string) $s['button_link'], '/')) }}" target="_blank" style="font-size:11px;color:#888;">{{ (string) $s['button_link'] }}</a>
                           @endif
                         @else
                           <span style="color:#bbb;">—</span>

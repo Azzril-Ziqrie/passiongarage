@@ -1,6 +1,7 @@
 {{--
   Dulu admin/set-diskon.php — pilih produk, atur persen diskon & jadwalnya. Form POST ke /admin/set-diskon.
-  Dropdown produk men-submit form yang sama (onchange), persis seperti versi lama.
+  Dropdown produk hanya membuka produk itu (GET ?product_id=), tidak menyimpan apa pun. Versi lama men-submit form
+  saat dropdown diganti, sehingga diskon bisa terhapus / tersalin ke produk lain.
 --}}
 @extends('layouts.admin', ['admin' => ['title' => 'Set Discount']])
 
@@ -199,7 +200,7 @@
         @csrf
         <div class="field">
           <label for="product_id">Select Product</label>
-          <select name="product_id" id="product_id" onchange="this.form.submit()">
+          <select name="product_id" id="product_id" onchange="window.location.href = '{{ url('admin/set-diskon') }}' + (this.value ? '?product_id=' + encodeURIComponent(this.value) : '')">
             <option value="">Choose product</option>
             @foreach ($products as $product)
               <option value="{{ (int) $product['id'] }}" {{ $selectedProductId === (int) $product['id'] ? 'selected' : '' }}>

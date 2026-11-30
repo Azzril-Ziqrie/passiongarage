@@ -98,8 +98,9 @@ final class SaveProductRequest extends CatalogFormRequest
 
     /**
      * Baris ukuran dari size_id[] / stock[] / is_active[].
-     * Sama seperti versi lama: status aktif dibaca per indeks array is_active[] (checkbox yang tidak
-     * dicentang tidak ikut terkirim), jadi perilaku form lama dipertahankan apa adanya.
+     * Setiap baris mengirim tepat satu is_active[] bernilai '0' atau '1' (input hidden yang diisi checkbox),
+     * jadi indeks is_active[] selalu sejajar dengan size_id[]. Versi lama hanya mengirim checkbox yang
+     * dicentang, sehingga status aktif bisa bergeser ke baris lain.
      *
      * @return list<array{size_id: int, stock: int, is_active: bool}>
      */
@@ -114,7 +115,7 @@ final class SaveProductRequest extends CatalogFormRequest
             $rows[] = [
                 'size_id' => (int) $sizeId,
                 'stock' => (int) ($stocks[$index] ?? 0),
-                'is_active' => array_key_exists($index, $actives),
+                'is_active' => (string) ($actives[$index] ?? '0') === '1',
             ];
         }
 

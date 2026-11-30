@@ -588,8 +588,10 @@
                         </div>
                         <div class="size-field">
                           <label>Active</label>
-                          <input type="checkbox" name="is_active[]" value="1"
-                                 class="form-input" {{ (int) $sizeEntry['is_active'] === 1 ? 'checked' : '' }}>
+                          {{-- Selalu terkirim satu nilai per baris (0/1), supaya status aktif tidak bergeser ke baris lain. --}}
+                          <input type="hidden" name="is_active[]" value="{{ (int) $sizeEntry['is_active'] === 1 ? '1' : '0' }}" class="js-variant-active-value">
+                          <input type="checkbox" value="1"
+                                 class="form-input js-variant-active" {{ (int) $sizeEntry['is_active'] === 1 ? 'checked' : '' }}>
                         </div>
                       </div>
                     </div>
@@ -760,6 +762,11 @@
       // Start index based on existing entries (handles edit mode with multiple sizes)
       let sizeIndex = sizeEntriesContainer.querySelectorAll('.size-entry').length;
 
+      sizeEntriesContainer.addEventListener('change', function (event) {
+        if (!event.target.classList.contains('js-variant-active')) return;
+        const hidden = event.target.parentElement.querySelector('input.js-variant-active-value');
+        if (hidden) hidden.value = event.target.checked ? '1' : '0';
+      });
       function addSizeEntry() {
         // Clone the first entry
         const newEntry = firstSizeEntry.cloneNode(true);
@@ -767,7 +774,7 @@
         // Reset form values in the clone
         const selects = newEntry.querySelectorAll('select[name="size_id[]"]');
         const inputs = newEntry.querySelectorAll('input[name="stock[]"]');
-        const checkboxes = newEntry.querySelectorAll('input[name="is_active[]"]');
+        const checkboxes = newEntry.querySelectorAll('input.js-variant-active');
 
         selects.forEach(select => {
           select.name = 'size_id[]';
@@ -780,9 +787,9 @@
         });
 
         checkboxes.forEach(checkbox => {
-          checkbox.name = 'is_active[]';
           checkbox.checked = true;
         });
+        newEntry.querySelectorAll('input.js-variant-active-value').forEach(hidden => { hidden.value = '1'; });
 
         newEntry.querySelectorAll('input[name="color_name[]"]').forEach(i => { i.value = ''; });
         newEntry.querySelectorAll('input[name="color_hex[]"]').forEach(i => { i.value = '#111111'; });
