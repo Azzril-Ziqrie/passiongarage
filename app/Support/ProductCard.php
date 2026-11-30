@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support;
+
+/**
+ * Satu kartu produk (grid beranda & shop). (dulu renderProductCard() di includes/layout.php)
+ * HTML-nya sama dengan versi lama; link produk sekarang tanpa .php (/product?slug=…).
+ */
+final readonly class ProductCard
+{
+    public function __construct(
+        private Pricing $pricing,
+    ) {}
+
+    public function render(array|object $product): string
+    {
+        $product = dd_row($product);
+        $price = $this->pricing->priceView($product);
+        $name = (string) $product['name'];
+        $link = url('product').'?slug='.urlencode((string) $product['slug']);
+
+        $soldOut = isset($product['is_in_stock']) && (int) $product['is_in_stock'] !== 1;
+
+        $badges = '';
+        if ($soldOut) {
+            $badges .= '<span class="product-badge">Sold out</span>';
+        } elseif (! empty($product['is_new'])) {
+            $badges .= '<span class="product-badge">New</span>';
+        }
+        if ($price['hasDiscount'] && ! $soldOut) {
+            $badges .= '<span class="product-badge product-badge--sale">−'.$price['discountPct'].'%</span>';
+        }
+
+        $html = '<a class="product-card reveal'.($soldOut ? ' is-sold-out' : '').'" href="'.esc($link).'"><div class="product-tile">';
+        $html .= $badges !== '' ? '<div class="product-badges">'.$badges.'</div>' : '';
+        $html .= '<img src="'.esc($product['thumbnail']).'" alt="'.esc($name).'" loading="lazy" decoding="async">';
+        if (! empty($product['hover_image'])) {
+            $html .= '<img class="alt" src="'.esc($product['hover_image']).'" alt="" loading="lazy" decoding="async">';
+        }
+        $html .= '</div><div class="product-info"><div class="product-name">'.esc($name).'</div><div class="product-price">';
+        if ($price['hasDiscount'] && ! $soldOut) {
+            $html .= '<span class="was">'.esc(ddFormatDisplay($price['original'])).'</span>';
+        }
+        $html .= '<span class="now">'.esc(ddFormatDisplay($price['final'])).'</span></div></div></a>';
+
+        return $html;
+    }
+}

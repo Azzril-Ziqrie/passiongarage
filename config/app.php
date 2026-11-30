@@ -123,4 +123,15 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Class Aliases
+    |--------------------------------------------------------------------------
+    | `Brand` dipakai di Blade: {{ Brand::NAME }} (dulu konstanta BRAND_*).
+    */
+
+    'aliases' => Illuminate\Support\Facades\Facade::defaultAliases()->merge([
+        'Brand' => App\Support\Brand::class,
+    ])->toArray(),
+
 ];
