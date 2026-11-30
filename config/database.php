@@ -24,6 +24,10 @@ try {
     die('Koneksi database gagal: ' . $e->getMessage());
 }
 
+// Tabel yang hilang dibuat otomatis (database live pernah kehilangan tabel, mis. order_items).
+require_once __DIR__ . '/../includes/ensure_schema.php';
+ddEnsureSchema($pdo);
+
 // Migrasi otomatis (migrations/*.php): deploy kode saja, tidak perlu jalankan SQL manual.
 require_once __DIR__ . '/../includes/migrate.php';
 ddRunMigrations($pdo, __DIR__ . '/../migrations');
