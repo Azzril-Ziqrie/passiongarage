@@ -1,0 +1,12 @@
+# Hostinger: Git deploy menaruh project di public_html, sedangkan Laravel melayani dari folder public/.
+# Semua request diteruskan ke public/ (URL tetap sama, tanpa /public). File di luar public/ tidak bisa diakses.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+Options -Indexes
+
+<FilesMatch "^\.env|\.(log|sh|sql|bak|md|yml|yaml|lock)$">
+    Require all denied
+</FilesMatch>

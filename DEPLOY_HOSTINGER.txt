@@ -1,0 +1,134 @@
+=====================================================================
+ TUTORIAL DEPLOY PASSIONGARAGE (LARAVEL) KE HOSTINGER
+=====================================================================
+
+Ringkas:
+  - Repo GitHub : https://github.com/YOUR-GITHUB-USER/passiongarage  (PRIVATE)
+  - Branch      : laravel  (versi PHP native lama ada di branch main)
+  - Laravel 12, butuh PHP 8.2 atau lebih.
+  - Database SAMA dengan versi lama. Migrasi Laravel hanya membuat tabel
+    yang belum ada dan menambah kolom yang kurang; data tidak dihapus.
+  - Beranda dikunci password "passiongarage" (atur di Admin -> Site lock).
+
+---------------------------------------------------------------------
+ A. SEBELUM DEPLOY (di komputer)
+---------------------------------------------------------------------
+ 1. git status   -> bersih
+    git push origin laravel
+ 2. Rahasia (password DB, PayPal, Kasera, SMTP) TIDAK ada di repo lagi.
+    Semuanya di file .env yang di-upload manual ke server (bagian E).
+    config/secrets.php versi lama tidak dipakai Laravel.
+
+---------------------------------------------------------------------
+ B. DATABASE
+---------------------------------------------------------------------
+ - Sudah punya database dari versi lama: pakai yang sama, tidak perlu
+   impor apa pun. BACKUP dulu lewat phpMyAdmin -> Export.
+ - Database baru (kosong): cukup buat database + user di hPanel ->
+   Databases -> Management. Tabel dibuat oleh "php artisan migrate".
+
+---------------------------------------------------------------------
+ C. PASANG KODE DARI GITHUB
+---------------------------------------------------------------------
+ 1. hPanel -> Websites -> Manage -> Advanced -> Git.
+ 2. Repository : git@github.com:YOUR-GITHUB-USER/passiongarage.git
+    Branch     : laravel
+    Install path: kosongkan (= public_html)
+    Repo private -> deploy key (lihat bagian K).
+ 3. Create -> Deploy. public_html harus kosong sebelum deploy pertama.
+ 4. File .htaccess di root project meneruskan semua request ke folder
+    public/, jadi URL tetap https://passiongarage.co/... tanpa /public.
+
+---------------------------------------------------------------------
+ D. COMPOSER (folder vendor/ tidak ikut di repo)
+---------------------------------------------------------------------
+ 1. hPanel -> Advanced -> SSH Access -> aktifkan, lalu login SSH.
+ 2. cd domains/passiongarage.co/public_html
+ 3. composer install --no-dev --optimize-autoloader
+    (Kalau "composer" tidak ada: php composer.phar install ... setelah
+     mengunduh composer.phar dari getcomposer.org.)
+
+---------------------------------------------------------------------
+ E. FILE .env (RAHASIA)
+---------------------------------------------------------------------
+ 1. Salin .env.example menjadi .env (File Manager atau SSH:
+    cp .env.example .env).
+ 2. Isi nilainya (nama kunci sama seperti config/secrets.php lama):
+      DB_DATABASE, DB_USERNAME, DB_PASSWORD
+      PAYPAL_MODE=live, PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET
+      KASERA_ENABLED=1, KASERA_API_KEY, KASERA_WEBHOOK_SECRET
+      RAJAONGKIR_API_KEY, EXCHANGERATE_API_KEY
+      SMTP_PASSWORD, ADMIN_SMTP_PASSWORD
+      ADMIN_PASSWORD_HASH
+ 3. Buat APP_KEY:      php artisan key:generate
+ 4. Pastikan APP_ENV=production dan APP_DEBUG=false.
+
+---------------------------------------------------------------------
+ F. MIGRASI & CACHE (jalankan setiap selesai deploy)
+---------------------------------------------------------------------
+    php artisan migrate --force
+    php artisan config:cache
+    php artisan route:cache
+    php artisan view:cache
+
+ Perubahan skema berikutnya: tambah file di database/migrations
+ (php artisan make:migration ...), push, lalu jalankan migrate --force.
+ Migrasi lama (folder migrations/ di branch main) sudah dibawa dan
+ tidak dijalankan ulang (dicek di tabel schema_migrations).
+
+---------------------------------------------------------------------
+ G. PERMISSION FOLDER
+---------------------------------------------------------------------
+ Harus bisa ditulis (755/775): storage/, bootstrap/cache/,
+ public/uploads/, public/assets/images/ (foto produk, hero, blog,
+ bukti transfer).
+
+---------------------------------------------------------------------
+ H. PAYPAL, KASERA, SSL
+---------------------------------------------------------------------
+ 1. PayPal: kredensial LIVE di .env. Di developer.paypal.com pastikan
+    domain benar dan Apple Pay / Google Pay aktif.
+ 2. Kasera: URL webhook tetap https://passiongarage.co/kasera-webhook.php
+    (tidak perlu diubah di dashboard Kasera).
+ 3. hPanel -> Security -> SSL: aktifkan dan Force HTTPS.
+
+---------------------------------------------------------------------
+ I. TES SETELAH LIVE
+---------------------------------------------------------------------
+ [ ] Buka https://passiongarage.co -> kolom password -> Storefront / Admin.
+ [ ] Produk, kategori, gambar muncul.
+ [ ] Keranjang -> checkout -> ongkir muncul -> tombol PayPal / Kasera.
+ [ ] Transaksi kecil berhasil, email invoice terkirim.
+ [ ] /admin/login bisa login, order baru terlihat, kirim resi jalan.
+ [ ] Kalau error 500: lihat storage/logs/laravel.log.
+
+---------------------------------------------------------------------
+ J. KUNCI BERANDA (PASSWORD GATE)
+---------------------------------------------------------------------
+ - Admin -> Storefront content -> Site lock (/admin/dashboard-site-lock):
+   nyalakan/matikan, ubah teks, ganti password.
+ - Belum pernah disimpan = TERKUNCI dengan password default
+   "passion garage" (huruf besar/kecil & spasi diabaikan).
+ - Saat launching: matikan "Lock the website" lalu Save.
+
+---------------------------------------------------------------------
+ K. HUBUNGKAN HOSTINGER KE GITHUB (DEPLOY KEY)
+---------------------------------------------------------------------
+ 1. hPanel -> Git -> Create a new repository, branch laravel,
+    install path kosong. Hostinger menampilkan SSH key -> salin.
+ 2. GitHub -> repo -> Settings -> Deploy keys -> Add deploy key
+    (read-only). Tempel key.
+ 3. hPanel -> Deploy.
+ 4. Auto deploy: salin Webhook URL dari hPanel -> GitHub -> Settings ->
+    Webhooks -> Add (application/json, push event).
+    Setelah auto deploy, tetap jalankan bagian F lewat SSH kalau ada
+    migrasi baru atau perubahan config.
+
+ TROUBLESHOOTING
+ - "destination path is not empty" -> kosongkan public_html.
+ - "Permission denied (publickey)" -> deploy key belum ditambahkan.
+ - Halaman putih / 500 -> vendor/ belum di-install (bagian D) atau
+   .env belum ada / APP_KEY kosong (bagian E).
+ - "SQLSTATE[HY000] [1045]" -> DB_USERNAME / DB_PASSWORD di .env salah.
+
+=====================================================================

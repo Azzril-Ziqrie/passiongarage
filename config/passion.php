@@ -36,20 +36,15 @@ return [
         'webhook_secret' => env('KASERA_WEBHOOK_SECRET', ''),
     ],
 
-    'xendit' => [
-        'secret_key'         => env('XENDIT_SECRET_KEY', 'xnd_development_GANTI_DENGAN_SECRET_KEY_TEST_ANDA'),
-        'webhook_token'      => env('XENDIT_WEBHOOK_TOKEN', 'GANTI_DENGAN_CALLBACK_VERIFICATION_TOKEN'),
-        'base_url'           => 'https://api.xendit.co',
-        'success_return_url' => env('XENDIT_SUCCESS_URL', 'https://domainanda.com/payment-success.php'),
-        'cancel_return_url'  => env('XENDIT_CANCEL_URL', 'https://domainanda.com/payment-cancel.php'),
-    ],
-
     'rajaongkir' => [
         'base_url'            => 'https://rajaongkir.komerce.id/api/v1',
         'api_key'             => env('RAJAONGKIR_API_KEY', ''),
         'origin_city_id'      => 4816,
         'default_weight_gram' => 1000,
     ],
+
+    // Kurs cadangan kalau API kurs belum ada / gagal (dulu USD_RATE_FROM_IDR): 1 USD = 16.000 IDR
+    'usd_rate_from_idr' => (float) env('USD_RATE_FROM_IDR', 16000),
 
     'exchangerate_api_key' => env('EXCHANGERATE_API_KEY', ''),
 
