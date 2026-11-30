@@ -46,22 +46,51 @@ function ddAdminDb(): ?PDO
     return (isset($pdo) && $pdo instanceof PDO) ? $pdo : null;
 }
 
-/** Hash password yang berlaku: baris di admin_settings kalau ada, kalau tidak hash di config/admin_auth.php. */
+/* Password admin lama terlupa: dihapus SEKALI dari database saat halaman admin pertama dibuka setelah deploy,
+   lalu ditandai (password_reset_id) supaya password yang dibuat sesudahnya tidak ikut terhapus.
+   Selama belum ada password, halaman login menampilkan form "Create password". */
+const DD_ADMIN_PASSWORD_RESET_ID = '2026-11-30';
+
+function ddAdminApplyPasswordReset(PDO $db): void
+{
+    static $done = false;
+    if ($done) return;
+    $done = true;
+    try {
+        $db->exec("CREATE TABLE IF NOT EXISTS admin_settings (
+            setting_key   VARCHAR(50) NOT NULL PRIMARY KEY,
+            setting_value TEXT NOT NULL,
+            updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $st = $db->prepare("SELECT setting_value FROM admin_settings WHERE setting_key = 'password_reset_id' LIMIT 1");
+        $st->execute();
+        if ($st->fetchColumn() === DD_ADMIN_PASSWORD_RESET_ID) return;
+        $db->exec("DELETE FROM admin_settings WHERE setting_key = 'password_hash'");
+        $db->prepare("INSERT INTO admin_settings (setting_key, setting_value) VALUES ('password_reset_id', :v)
+                      ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)")
+           ->execute(['v' => DD_ADMIN_PASSWORD_RESET_ID]);
+    } catch (Throwable $e) {
+        error_log('[admin] password reset failed: ' . $e->getMessage());
+    }
+}
+
+/** Hash password admin dari admin_settings; string kosong = belum ada password (login menampilkan form "Create password"). */
 function ddAdminCurrentHash(bool $refresh = false): string
 {
     static $hash = null;
     if ($hash !== null && !$refresh) return $hash;
-    $hash = (string)(ddAdminConfig()['password_hash'] ?? '');
+    $hash = '';
     try {
         $db = ddAdminDb();
         if ($db) {
+            ddAdminApplyPasswordReset($db);
             $st = $db->prepare("SELECT setting_value FROM admin_settings WHERE setting_key = 'password_hash' LIMIT 1");
             $st->execute();
             $v = $st->fetchColumn();
             if (is_string($v) && $v !== '') $hash = $v;
         }
     } catch (Throwable $e) {
-        // tabel belum ada (belum pernah ganti password) → pakai hash di config
+        error_log('[admin] read password failed: ' . $e->getMessage());
     }
     return $hash;
 }
@@ -153,23 +182,16 @@ function ddAdminAttemptState(): array
     return is_array($d) ? $d + ['count' => 0, 'locked_until' => 0] : ['count' => 0, 'locked_until' => 0];
 }
 
-/** Sisa detik penguncian (0 = tidak terkunci). */
+/** Kunci login dimatikan atas permintaan pemilik: tidak pernah terkunci. */
 function ddAdminLockedSeconds(): int
 {
-    $s = ddAdminAttemptState();
-    return max(0, (int)$s['locked_until'] - time());
+    return 0;
 }
 
+/** Kunci login dimatikan: percobaan gagal tidak dihitung; sisa file kunci lama dibersihkan. */
 function ddAdminRegisterFailure(): void
 {
-    $cfg = ddAdminConfig();
-    $s = ddAdminAttemptState();
-    $s['count']++;
-    if ($s['count'] >= (int)$cfg['max_attempts']) {
-        $s['locked_until'] = time() + (int)$cfg['lock_seconds'];
-        $s['count'] = 0;
-    }
-    @file_put_contents(ddAdminAttemptFile(), json_encode($s));
+    @unlink(ddAdminAttemptFile());
 }
 
 function ddAdminClearFailures(): void
