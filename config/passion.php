@@ -12,7 +12,7 @@ return [
 
     'brand_name' => 'PassionGarage',
     'store_email' => 'info@passiongarage.co',
-    'site_url' => env('SITE_BASE_URL', 'https://passiongarage.co'),
+    'site_url' => env('SITE_BASE_URL', 'https://passion-garage.id'),
 
     'admin' => [
         // Hash password admin: php -r 'echo password_hash("PASSWORD_BARU", PASSWORD_DEFAULT), PHP_EOL;'

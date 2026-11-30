@@ -59,7 +59,7 @@ Opsi ketiga fungsi lama digabung menjadi **satu array `layout`**, dengan nama ku
 @extends('layouts.app', ['layout' => [
     'title'          => 'Shop',                      // '' / tidak ada → hanya "PassionGarage"
     'description'    => 'Shop PassionGarage — …',
-    'image'          => 'assets/images/hero/banner-1.jpg', // og:image; relatif → https://passiongarage.co/…
+    'image'          => 'assets/images/hero/banner-1.jpg', // og:image; relatif → https://passion-garage.id/…
     'canonical'      => $productUrl,                  // default: Brand::URL + path tanpa query
     'noindex'        => true,                         // + tidak dicatat analytics
     'trackProductId' => $product['id'],               // analytics 'product_view'
@@ -361,7 +361,7 @@ Notasi: `Class::method` berarti method instance; resolve dengan DI atau `app(Cla
 | `campaignEnsureSchema()` | dihapus |
 | `campaignRecipients($pdo)` | `recipients()` |
 | `campaignUnsubscribeToken($email)` | `unsubscribeToken()` (rahasia sama, jadi link lama tetap valid) |
-| `campaignUnsubscribeUrl($email)` | `unsubscribeUrl()` → `https://passiongarage.co/unsubscribe?email=…&token=…` |
+| `campaignUnsubscribeUrl($email)` | `unsubscribeUrl()` → `https://passion-garage.id/unsubscribe?email=…&token=…` |
 | `campaignRenderBody()` | `renderBody()` |
 | `campaignCreateMailer()` | `MailService::createMailer(keepAlive: true)` |
 | `campaignSendBatch($rcpt, $subj, $msg)` | `sendBatch()` |

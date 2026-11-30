@@ -37,13 +37,13 @@ Ringkas:
     Repo private -> deploy key (lihat bagian K).
  3. Create -> Deploy. public_html harus kosong sebelum deploy pertama.
  4. File .htaccess di root project meneruskan semua request ke folder
-    public/, jadi URL tetap https://passiongarage.co/... tanpa /public.
+    public/, jadi URL tetap https://passion-garage.id/... tanpa /public.
 
 ---------------------------------------------------------------------
  D. COMPOSER (folder vendor/ tidak ikut di repo)
 ---------------------------------------------------------------------
  1. hPanel -> Advanced -> SSH Access -> aktifkan, lalu login SSH.
- 2. cd domains/passiongarage.co/public_html
+ 2. cd domains/passion-garage.id/public_html
  3. composer install --no-dev --optimize-autoloader
     (Kalau "composer" tidak ada: php composer.phar install ... setelah
      mengunduh composer.phar dari getcomposer.org.)
@@ -88,14 +88,14 @@ Ringkas:
 ---------------------------------------------------------------------
  1. PayPal: kredensial LIVE di .env. Di developer.paypal.com pastikan
     domain benar dan Apple Pay / Google Pay aktif.
- 2. Kasera: URL webhook tetap https://passiongarage.co/kasera-webhook.php
+ 2. Kasera: URL webhook tetap https://passion-garage.id/kasera-webhook.php
     (tidak perlu diubah di dashboard Kasera).
  3. hPanel -> Security -> SSL: aktifkan dan Force HTTPS.
 
 ---------------------------------------------------------------------
  I. TES SETELAH LIVE
 ---------------------------------------------------------------------
- [ ] Buka https://passiongarage.co -> kolom password -> Storefront / Admin.
+ [ ] Buka https://passion-garage.id -> kolom password -> Storefront / Admin.
  [ ] Produk, kategori, gambar muncul.
  [ ] Keranjang -> checkout -> ongkir muncul -> tombol PayPal / Kasera.
  [ ] Transaksi kecil berhasil, email invoice terkirim.

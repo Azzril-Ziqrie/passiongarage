@@ -7,7 +7,7 @@
         'title'        => 'Shop',                       // siteHeadOpen 'title'  ('' = hanya nama brand)
         'description'  => '…',                          // meta description
         'image'        => 'assets/images/…',            // og:image (relatif atau https://…)
-        'canonical'    => 'https://passiongarage.co/…', // default: path halaman tanpa query
+        'canonical'    => 'https://passion-garage.id/…', // default: path halaman tanpa query
         'noindex'      => true,                         // noindex + tidak dicatat analytics
         'trackProductId' => 12,                         // analytics 'product_view' (halaman produk)
         'jsonLd'       => [ [...schema...] ],           // tambahan JSON-LD

@@ -14,7 +14,7 @@ final class Brand
 {
     public const NAME = 'PassionGarage';
 
-    public const URL = 'https://passiongarage.co';   // domain utama, dipakai canonical, sitemap, JSON-LD
+    public const URL = 'https://passion-garage.id';   // domain utama, dipakai canonical, sitemap, JSON-LD
 
     public const EST = '2018';   // tahun berdiri, tampil di halaman About
 
