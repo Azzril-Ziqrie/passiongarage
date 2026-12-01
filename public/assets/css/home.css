@@ -206,6 +206,20 @@ body.home .footer-copy{font-size:inherit;line-height:inherit}
   .media-item.has-overlay figcaption{position:static;max-width:none;padding:16px 16px 18px;gap:6px}
   .has-overlay .media-title{font-size:15px}
 }
+/* Mobile, baris di bawah produk: satu item landscape 16:9 per layar, geser otomatis + panah (home.js). */
+.media-nav{display:none}
+@media(max-width:700px){
+  .media--bottom{position:relative}
+  .media--bottom .media-strip{gap:var(--gutter);scroll-snap-type:x mandatory}
+  .media--bottom .media-strip > *{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
+  .media--bottom .media-item,.media--bottom .media-item.is-video{width:100%}
+  .media--bottom .media-strip .media-item img,.media--bottom .media-strip .media-item.is-video img{aspect-ratio:16/9;object-fit:cover}
+  .media--bottom .media-nav{display:flex;justify-content:space-between;position:absolute;left:calc(var(--gutter) + 8px);right:calc(var(--gutter) + 8px);top:calc((100vw - 2 * var(--gutter)) * 9 / 32);transform:translateY(-50%);pointer-events:none}
+  .media-nav button{pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.88);color:#111;box-shadow:0 1px 6px rgba(0,0,0,.18);cursor:pointer;transition:opacity .2s ease,transform .12s ease-out}
+  .media-nav button:active{transform:scale(.94);opacity:.8}
+  .media-nav button:focus-visible{outline:2px solid #111;outline-offset:2px}
+  .media-nav svg{width:18px;height:18px}
+}
 
 /* ── reduced motion ──────────────────────────────────────── */
 

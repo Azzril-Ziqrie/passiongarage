@@ -85,6 +85,61 @@
   }
   document.querySelectorAll('.journal-strip, .tiles').forEach(enableDragScroll);
 
+  /* ── baris media di bawah produk (mobile): satu item per layar, geser otomatis, panah kiri/kanan ──
+     Desktop tidak berubah (panah disembunyikan CSS). Interaksi pengguna (geser/ketuk panah) mereset timer. */
+  (function () {
+    var strip = document.querySelector('.media--bottom .media-strip');
+    if (!strip || strip.children.length < 2) return;
+    var items = strip.children, mobile = window.matchMedia('(max-width: 700px)');
+    var AUTO_MS = 5000, timer = 0;
+
+    function current() {
+      var best = 0, bestDist = Infinity;
+      for (var i = 0; i < items.length; i++) {
+        var d = Math.abs(items[i].offsetLeft - items[0].offsetLeft - strip.scrollLeft);
+        if (d < bestDist) { bestDist = d; best = i; }
+      }
+      return best;
+    }
+    function go(i) {
+      var n = items.length;
+      i = (i + n) % n;   // ujung kanan → kembali ke awal, dan sebaliknya
+      strip.scrollTo({ left: items[i].offsetLeft - items[0].offsetLeft, behavior: reduceMotion ? 'auto' : 'smooth' });
+      schedule();
+    }
+    function schedule() {
+      clearTimeout(timer);
+      if (!mobile.matches || reduceMotion) return;
+      timer = setTimeout(function tick() {
+        if (document.hidden) { timer = setTimeout(tick, 1000); return; }
+        go(current() + 1);
+      }, AUTO_MS);
+    }
+
+    var CHEVRON = { prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7' };
+    var nav = document.createElement('div');
+    nav.className = 'media-nav';
+    [['prev', 'Previous', -1], ['next', 'Next', 1]].forEach(function (b) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', b[1]);
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + CHEVRON[b[0]] + '"/></svg>';
+      btn.addEventListener('click', function () { go(current() + b[2]); });
+      nav.appendChild(btn);
+    });
+    strip.parentNode.appendChild(nav);
+
+    strip.addEventListener('pointerdown', function () { clearTimeout(timer); });
+    var scrollEnd = 0;
+    strip.addEventListener('scroll', function () {   // setelah geser manual selesai, mulai hitung ulang
+      clearTimeout(timer);
+      clearTimeout(scrollEnd);
+      scrollEnd = setTimeout(schedule, 150);
+    }, { passive: true });
+    if (mobile.addEventListener) mobile.addEventListener('change', schedule);
+    schedule();
+  })();
+
   /* ── pop-up pembayaran berhasil ─────────────────────── */
   (function () {
     var popup = $('paymentPopup');
