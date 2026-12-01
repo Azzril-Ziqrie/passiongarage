@@ -7,7 +7,7 @@ namespace App\Http\Requests\Admin\Content;
 use App\Http\Payloads\Admin\Content\ContentItemIdPayload;
 use Illuminate\Foundation\Http\FormRequest;
 
-/** Hapus artikel research/blog (field id, sama dengan form lama). */
+/** Hapus artikel blog (field id, sama dengan form lama). */
 final class BlogIdRequest extends FormRequest
 {
     public function authorize(): bool

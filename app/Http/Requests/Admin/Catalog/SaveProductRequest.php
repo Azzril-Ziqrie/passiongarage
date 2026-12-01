@@ -26,6 +26,7 @@ final class SaveProductRequest extends CatalogFormRequest
             'size_id' => ['nullable', 'array'],
             'stock' => ['nullable', 'array'],
             'is_active' => ['nullable', 'array'],
+            'one_size_stock' => ['nullable', 'integer'],
             'delete_images' => ['nullable', 'array'],
         ];
     }
@@ -70,6 +71,7 @@ final class SaveProductRequest extends CatalogFormRequest
                 (array) $this->input('delete_images', []),
             )),
             variants: $this->variants(),
+            oneSizeStock: max(0, (int) $this->input('one_size_stock', 0)),
         );
     }
 

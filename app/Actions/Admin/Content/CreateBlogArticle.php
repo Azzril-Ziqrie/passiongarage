@@ -25,7 +25,7 @@ final readonly class CreateBlogArticle
             ]);
             $this->uploads->appendGallery($newId, $payload->gallery);
 
-            return ContentActionResult::success('Blog article created successfully.');
+            return ContentActionResult::success('Article created successfully.');
         } catch (Throwable $e) {
             return ContentActionResult::failure('Save failed: ' . $e->getMessage());
         }

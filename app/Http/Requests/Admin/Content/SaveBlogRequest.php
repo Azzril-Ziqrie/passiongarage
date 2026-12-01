@@ -9,7 +9,7 @@ use App\Http\Requests\Admin\Content\Concerns\ReadsUploadedFiles;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
-/** Tambah / ubah artikel research/blog. */
+/** Tambah / ubah artikel blog. */
 final class SaveBlogRequest extends FormRequest
 {
     use ReadsUploadedFiles;

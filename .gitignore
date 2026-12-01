@@ -23,3 +23,18 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
+
+# File yang diupload lewat website (admin & pembeli).
+# Auto-deploy Hostinger menghapus file yang TIDAK dikenal git setiap push,
+# tapi membiarkan file yang di-ignore (seperti .env).
+# Jadi semua hasil upload di-ignore supaya tidak ikut terhapus saat deploy.
+# (File lama dengan nama serupa yang sudah ada di repo tetap ter-track.)
+/public/assets/images/products/product_*
+/public/assets/images/hero/hero_*
+/public/assets/images/home/home_*
+/public/assets/images/lookbook/lookbook_*
+/public/uploads/blogs/blog_*
+/public/uploads/payment-proofs/proof-*
+
+# Gambar placeholder produk dummy (lokal)
+/public/assets/images/products/dummy-*

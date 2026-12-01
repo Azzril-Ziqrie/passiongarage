@@ -19,6 +19,8 @@ final class AdminLoginRequest extends FormRequest
     {
         return [
             'password' => ['nullable', 'string'],
+            'new_password' => ['nullable', 'string'],
+            'confirm_password' => ['nullable', 'string'],
             'next'     => ['nullable', 'string'],
         ];
     }
@@ -27,6 +29,8 @@ final class AdminLoginRequest extends FormRequest
     {
         return new AdminLoginPayload(
             password: (string) $this->input('password', ''),
+            newPassword: (string) $this->input('new_password', ''),
+            confirmPassword: (string) $this->input('confirm_password', ''),
             // sama dengan versi lama: $_GET['next'] ?? $_POST['next']
             next: (string) ($this->query('next') ?? $this->input('next', '')),
         );

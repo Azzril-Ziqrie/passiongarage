@@ -6,7 +6,7 @@ namespace App\Http\Payloads\Admin\Content;
 
 use Illuminate\Http\UploadedFile;
 
-/** Form artikel research/blog (tambah & ubah). */
+/** Form artikel blog (tambah & ubah). */
 final readonly class BlogPayload
 {
     /**

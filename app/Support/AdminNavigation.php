@@ -54,7 +54,7 @@ final readonly class AdminNavigation
                 [$a('dashboard-site-lock'), 'i-key', 'Site lock', null],
                 [$a('dashboard-home-media'), 'i-grid', 'Homepage media', null],
                 [$a('lookbook'), 'i-book', 'Lookbook', null],
-                [$a('dashboard-blogs'), 'i-doc', 'Research / Blog', null],
+                [$a('dashboard-blogs'), 'i-doc', 'Blogs', null],
             ],
             'Account' => [
                 [self::CHANGE_PASSWORD_HREF, 'i-key', 'Change password', null],

@@ -83,7 +83,7 @@ final readonly class FetchProductManagerData
         return [
             'categories' => $this->rows(
                 Category::query()->toBase()
-                    ->select(['id', 'name', 'slug'])
+                    ->select(['id', 'name', 'slug', 'has_size'])
                     ->orderByRaw("FIELD(slug, 'fashion', 'perfume', 'experimental-works')")
                     ->orderBy('name')
                     ->get(),

@@ -64,6 +64,14 @@ final readonly class BuildProductPage
         ));
         $isSoldOut = count($availableSizes) === 0;
 
+        // Produk yang hanya punya "One Size": jangan tampilkan pilihan/nama ukuran ke pembeli.
+        $isOneSizeName = static fn (mixed $n): bool => in_array(strtolower(trim((string) $n)), ['one size', 'onesize', 'default'], true);
+        $isOneSizeOnly = $productSizes !== []
+            && count(array_filter($productSizes, static fn (array $s): bool => !$isOneSizeName($s['name']))) === 0;
+        if ($isOneSizeOnly) {
+            $hasSizeSelector = false;
+        }
+
         $colors = $this->colors($productSizes);
         $hasColorChoices = count($colors) > 0;
 
@@ -85,11 +93,11 @@ final readonly class BuildProductPage
             $selectedVariant = $availableSizes[0];
         }
 
-        $selectedSize = $selectedVariant !== null ? $selectedVariant['name'] : '';
+        $selectedSize = ($selectedVariant !== null && !$isOneSizeName($selectedVariant['name'])) ? $selectedVariant['name'] : '';
         $selectedProductSizeId = $selectedVariant !== null ? (int) $selectedVariant['product_size_id'] : null;
         $variantData = array_map(static fn (array $v): array => [
             'id'    => (int) $v['product_size_id'],
-            'size'  => (string) $v['name'],
+            'size'  => $isOneSizeName($v['name']) ? '' : (string) $v['name'],
             'color' => trim((string) ($v['color_name'] ?? '')),
             'stock' => (int) $v['stock'],
         ], $availableSizes);

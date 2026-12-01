@@ -9,7 +9,10 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
-/** GET /admin/login (?next=halaman-admin). Sudah login → langsung ke halaman tujuan. (dulu admin/login.php) */
+/**
+ * GET /admin/login (?next=halaman-admin). Sudah login → langsung ke halaman tujuan.
+ * Belum ada password admin → form "Create password". (dulu admin/login.php)
+ */
 final class ShowAdminLoginController
 {
     private const LOCAL_HOST_PATTERN = '/^(localhost|127\.0\.0\.1)(:\d+)?$/';
@@ -32,6 +35,7 @@ final class ShowAdminLoginController
             'next'      => $next,
             'error'     => (string) $request->session()->get('error', ''),
             'warnHttps' => !$this->auth->isHttps() && !$isLocal,
+            'setupMode' => $this->auth->needsSetup(),
         ]);
     }
 

@@ -38,7 +38,7 @@ Route::prefix('admin')->name('admin.content.')->group(function (): void {
         Route::post('/dashboard-home-media/delete', Content\DeleteHomeMediaController::class)->name('home-media.delete');
         Route::post('/dashboard-home-media/toggle', Content\ToggleHomeMediaController::class)->name('home-media.toggle');
 
-        // Research / blog
+        // Blogs
         Route::get('/dashboard-blogs', Content\ShowBlogsController::class)->name('blogs');
         Route::post('/dashboard-blogs', Content\CreateBlogController::class)->name('blogs.create');
         Route::post('/dashboard-blogs/update', Content\UpdateBlogController::class)->name('blogs.update');

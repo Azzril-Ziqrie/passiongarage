@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * Upload gambar artikel research/blog (gambar utama + galeri), dipakai CreateBlogArticle & UpdateBlogArticle.
+ * Upload gambar artikel blog (gambar utama + galeri), dipakai CreateBlogArticle & UpdateBlogArticle.
  * File disimpan apa adanya di public/uploads/blogs/ (nama blog_<uniqid>.ext). (dulu blogUploadImage())
  */
 final readonly class BlogImages

@@ -1,6 +1,6 @@
 {{-- /admin/dashboard-blogs (dulu admin/dashboard-blogs.php). --}}
 @extends('layouts.admin', ['admin' => [
-    'title' => 'Research / Blog Manager',
+    'title' => 'Blogs Manager',
 ]])
 
 @section('styles')
@@ -127,16 +127,16 @@
 @endsection
 
 @section('topbar_right')
-      <a href="{{ url('research') }}" class="nav-link">View Research Page</a>
+      <a href="{{ url('blogs') }}" class="nav-link">View Blogs Page</a>
 @endsection
 
 @section('content')
   <main class="wrap">
     <section class="hero">
       <div class="eyebrow">{{ \App\Support\Brand::NAME }} Admin</div>
-      <h1 class="headline">Research / Blog Articles</h1>
+      <h1 class="headline">Blogs</h1>
       <p class="subcopy">
-        Create and manage articles shown on the public research page. Upload a main image, write the article content, and add gallery images to enrich each post.
+        Create and manage articles shown on the public Blogs page. Upload a main image, write the article content, and add gallery images to enrich each post.
       </p>
       <div class="hero-actions">
         <a href="{{ url('admin/dashboard') }}" class="btn-secondary">Back to Dashboard</a>
@@ -280,7 +280,7 @@
                             <input type="hidden" name="id" value="{{ (int) $b['id'] }}">
                             <button type="submit" class="danger">Delete</button>
                           </form>
-                          <a href="{{ url('research') }}?id={{ (int) $b['id'] }}" target="_blank">View</a>
+                          <a href="{{ url('blogs') }}?id={{ (int) $b['id'] }}" target="_blank">View</a>
                         </div>
                       </td>
                     </tr>

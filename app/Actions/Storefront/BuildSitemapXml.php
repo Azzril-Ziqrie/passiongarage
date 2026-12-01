@@ -18,7 +18,7 @@ final readonly class BuildSitemapXml
         ''         => '1.0',
         'shop'     => '0.9',
         'lookbook' => '0.7',
-        'research' => '0.5',
+        'blogs' => '0.5',
         'about'    => '0.6',
         'contact'  => '0.5',
         'faq'      => '0.4',

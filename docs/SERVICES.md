@@ -440,7 +440,7 @@ Dihapus karena Xendit tidak dipakai. `xenditCreatePaymentSession()` tidak di-por
 | `ddAdminIsLoggedIn()` | `isLoggedIn()` |
 | `ddAdminLoginOk()` | `loginOk()` (regenerate session, `admin` = `['id' => 1, 'via' => 'password']`) |
 | `ddAdminLogout()` | `logout()`. Hanya menghapus kunci `admin_*` dan `admin`; sesi toko tetap |
-| `ddAdminAttemptFile`, `ddAdminAttemptState`, `ddAdminLockedSeconds`, `ddAdminRegisterFailure`, `ddAdminClearFailures` | `attemptKey`, `attemptState`, `lockedSeconds`, `registerFailure`, `clearFailures` (Cache per IP) |
+| `ddAdminAttemptFile`, `ddAdminAttemptState`, `ddAdminLockedSeconds`, `ddAdminRegisterFailure`, `ddAdminClearFailures` | dihapus — kunci "Too many attempts" dimatikan; password pertama dibuat dari /admin/login (`needsSetup`, `CreateAdminPassword`) |
 | `ddAdminSafeNext($next)` | `safeNext()`. Menerima `dashboard-orders?x=1` maupun `dashboard-orders.php?x=1`; default `dashboard`; redirect dengan `url('admin/' . $next)` |
 | admin/_guard.php | middleware `admin.auth`. Belum login → 302 `/admin/login?next=<halaman>?<query>`; AJAX → 401 `{"success":false,"message":"Not authenticated."}`; selalu `Cache-Control: no-store` |
 | `$navGroups` (dashboard.php) | `App\Support\AdminNavigation::groups($pending)`, `pendingOrdersCount()` |

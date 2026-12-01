@@ -21,7 +21,7 @@ final class PagesRenderTest extends TestCase
 
     private const STOREFRONT_PAGES = [
         '/', '/shop', '/cart', '/checkout', '/register', '/about', '/contact', '/faq', '/privacy',
-        '/terms', '/shipping', '/research', '/lookbook',
+        '/terms', '/shipping', '/blogs', '/lookbook',
     ];
 
     private const PUBLIC_PAGES = ['/robots.txt', '/sitemap.xml', '/llms.txt', '/admin/login'];

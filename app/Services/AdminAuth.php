@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -17,16 +16,14 @@ use Throwable;
  * di atas ada di sesi Laravel yang sama, dan logout() hanya menghapus kunci admin
  * (keranjang/sesi toko tidak ikut hilang).
  *
- * Password: hash di admin_settings (key 'password_hash') kalau ada, kalau tidak config('passion.admin.password_hash').
- * Batas percobaan login per IP disimpan di Cache (dulu file temp).
+ * Password: hash di admin_settings (key 'password_hash'). Kalau belum ada, /admin/login menampilkan form
+ * "Create password" (needsSetup()). Tidak ada kunci "Too many attempts" (dimatikan atas permintaan pemilik).
  */
 final class AdminAuth
 {
     public const SESSION_KEYS = ['admin_ok', 'admin_last', 'admin_pw_ver', 'admin', 'admin_csrf'];
 
     private const PASSWORD_SETTING_KEY = 'password_hash';
-
-    private const PLACEHOLDER_HASH = '__HASH__';
 
     private const DEFAULT_SESSION_TTL = 28800;
 
@@ -40,7 +37,7 @@ final class AdminAuth
         private readonly SettingsService $settings,
     ) {}
 
-    /** @return array{password_hash: string, session_ttl: int, max_attempts: int, lock_seconds: int} */
+    /** @return array{session_ttl: int} */
     public function config(): array
     {
         return (array) config('passion.admin');
@@ -51,19 +48,20 @@ final class AdminAuth
         return request()->isSecure() || request()->header('X-Forwarded-Proto') === 'https';
     }
 
-    /** Hash password yang berlaku: baris di admin_settings kalau ada, kalau tidak hash di config. */
+    /** Hash password admin dari admin_settings; string kosong = belum ada password. */
     public function currentHash(bool $refresh = false): string
     {
         if ($this->hash !== null && ! $refresh) {
             return $this->hash;
         }
-        $hash = (string) ($this->config()['password_hash'] ?? '');
-        $saved = $this->settings->adminValue(self::PASSWORD_SETTING_KEY);
-        if ($saved !== null && $saved !== '') {
-            $hash = $saved;
-        }
 
-        return $this->hash = $hash;
+        return $this->hash = (string) ($this->settings->adminValue(self::PASSWORD_SETTING_KEY) ?? '');
+    }
+
+    /** Belum ada password admin → halaman login menjadi form "Create password". */
+    public function needsSetup(bool $refresh = false): bool
+    {
+        return $this->currentHash($refresh) === '';
     }
 
     /** Sidik jari hash saat ini; sesi login yang tidak cocok (password sudah diganti) dianggap kedaluwarsa. */
@@ -72,12 +70,12 @@ final class AdminAuth
         return substr(hash('sha256', $this->currentHash()), 0, 24);
     }
 
-    /** Cocokkan password login (dulu inline di admin/login.php; placeholder '__HASH__' selalu ditolak). */
+    /** Cocokkan password login (dulu inline di admin/login.php). */
     public function verifyPassword(string $plain): bool
     {
         $hash = $this->currentHash();
 
-        return $hash !== '' && $hash !== self::PLACEHOLDER_HASH && password_verify($plain, $hash);
+        return $hash !== '' && password_verify($plain, $hash);
     }
 
     /** Simpan password baru (di-hash). Return null kalau sukses, atau pesan error. */
@@ -139,44 +137,6 @@ final class AdminAuth
     public function logout(): void
     {
         session()->forget(self::SESSION_KEYS);
-    }
-
-    /* ── batas percobaan login (per IP, disimpan di Cache) ── */
-
-    public function attemptKey(): string
-    {
-        return 'dd-admin-login-'.md5((string) (request()->server('REMOTE_ADDR') ?? 'x'));
-    }
-
-    /** @return array{count: int, locked_until: int} */
-    public function attemptState(): array
-    {
-        $d = Cache::get($this->attemptKey());
-
-        return is_array($d) ? $d + ['count' => 0, 'locked_until' => 0] : ['count' => 0, 'locked_until' => 0];
-    }
-
-    /** Sisa detik penguncian (0 = tidak terkunci). */
-    public function lockedSeconds(): int
-    {
-        return max(0, (int) $this->attemptState()['locked_until'] - time());
-    }
-
-    public function registerFailure(): void
-    {
-        $cfg = $this->config();
-        $s = $this->attemptState();
-        $s['count']++;
-        if ($s['count'] >= (int) $cfg['max_attempts']) {
-            $s['locked_until'] = time() + (int) $cfg['lock_seconds'];
-            $s['count'] = 0;
-        }
-        Cache::forever($this->attemptKey(), $s);
-    }
-
-    public function clearFailures(): void
-    {
-        Cache::forget($this->attemptKey());
     }
 
     /**

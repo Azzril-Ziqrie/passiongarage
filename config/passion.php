@@ -15,11 +15,9 @@ return [
     'site_url' => env('SITE_BASE_URL', 'https://passion-garage.id'),
 
     'admin' => [
-        // Hash password admin: php -r 'echo password_hash("PASSWORD_BARU", PASSWORD_DEFAULT), PHP_EOL;'
-        'password_hash' => env('ADMIN_PASSWORD_HASH', ''),
+        // Password admin disimpan di database (admin_settings.password_hash). Kalau belum ada,
+        // /admin/login menampilkan form "Create password". Ganti lewat Dashboard -> Change password.
         'session_ttl'   => 8 * 3600,  // login otomatis kedaluwarsa setelah 8 jam
-        'max_attempts'  => 5,         // salah password berapa kali sebelum dikunci
-        'lock_seconds'  => 15 * 60,   // lama penguncian per IP
     ],
 
     'paypal' => [

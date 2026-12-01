@@ -8,6 +8,8 @@ final readonly class AdminLoginPayload
 {
     public function __construct(
         public string $password,
+        public string $newPassword,
+        public string $confirmPassword,
         public string $next,
     ) {}
 }

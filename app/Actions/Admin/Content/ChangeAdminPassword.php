@@ -24,12 +24,7 @@ final readonly class ChangeAdminPassword
 
     public function handle(ChangePasswordPayload $payload): ContentActionResult
     {
-        $locked = $this->auth->lockedSeconds();
-        if ($locked > 0) {
-            return ContentActionResult::failure('Too many failed attempts. Try again in ' . (int) ceil($locked / 60) . ' minute(s).');
-        }
-        if (!password_verify($payload->currentPassword, $this->auth->currentHash())) {
-            $this->auth->registerFailure();
+        if (!$this->auth->verifyPassword($payload->currentPassword)) {
             usleep(self::FAILURE_DELAY_MICROSECONDS);
             return ContentActionResult::failure('Current password is incorrect.');
         }
@@ -45,7 +40,6 @@ final readonly class ChangeAdminPassword
             return ContentActionResult::failure($error);
         }
 
-        $this->auth->clearFailures();
         session()->regenerate(true);
         session(['admin_pw_ver' => $this->auth->pwVersion()]);
 

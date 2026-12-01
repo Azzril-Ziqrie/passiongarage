@@ -12,6 +12,7 @@ final readonly class SaveProductPayload
      * @param list<UploadedFile> $detailImages   Gambar detail baru (ditambahkan setelah yang lama)
      * @param list<int>          $deleteImageIds product_images.id yang dicentang "Delete"
      * @param list<array{size_id: int, stock: int, is_active: bool}> $variants Baris ukuran sesuai urutan form
+     * @param int $oneSizeStock Stok untuk kategori tanpa ukuran (disimpan sebagai satu baris "One Size")
      */
     public function __construct(
         public int $productId,
@@ -30,6 +31,7 @@ final readonly class SaveProductPayload
         public array $detailImages,
         public array $deleteImageIds,
         public array $variants,
+        public int $oneSizeStock = 0,
     ) {}
 
     public function isUpdate(): bool

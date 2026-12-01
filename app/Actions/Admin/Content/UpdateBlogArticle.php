@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * Ubah artikel research/blog. Gambar utama baru menggantikan (dan menghapus) yang lama;
+ * Ubah artikel blog. Gambar utama baru menggantikan (dan menghapus) yang lama;
  * gambar galeri baru ditambahkan. (dulu action update di admin/dashboard-blogs.php)
  */
 final readonly class UpdateBlogArticle
@@ -41,7 +41,7 @@ final readonly class UpdateBlogArticle
             DB::table('blogs')->where('id', $payload->id)->update($payload->toArray() + ['main_image' => $finalMain]);
             $this->uploads->appendGallery($payload->id, $payload->gallery);
 
-            return ContentActionResult::success('Blog article updated successfully.');
+            return ContentActionResult::success('Article updated successfully.');
         } catch (Throwable $e) {
             return ContentActionResult::failure('Save failed: ' . $e->getMessage());
         }

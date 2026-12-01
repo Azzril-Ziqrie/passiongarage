@@ -18,7 +18,9 @@ Route::storefront('/faq', Storefront\FaqController::class)->name('faq');
 Route::storefront('/privacy', Storefront\PrivacyController::class)->name('privacy');
 Route::storefront('/terms', Storefront\TermsController::class)->name('terms');
 Route::storefront('/shipping', Storefront\ShippingController::class)->name('shipping');
-Route::storefront('/research', Storefront\ResearchController::class)->name('research');
+Route::storefront('/blogs', Storefront\BlogsController::class)->name('blogs');
+// Alamat lama artikel → /blogs (301, ?id ikut): /research, /blog, /research.php?id=5, dst.
+Route::get('/{old}', Storefront\BlogsRedirectController::class)->where('old', '(?i)(research|blog)(\.php)?');
 Route::storefront('/lookbook', Storefront\LookbookController::class)->name('lookbook');
 
 // SEO/GEO: file dinamis yang disajikan dengan nama statis (dulu robots.php, sitemap.php, llms.php).

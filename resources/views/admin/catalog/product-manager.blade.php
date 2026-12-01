@@ -461,7 +461,7 @@
                   <option value="">Select Category</option>
                   @php $selectedCategory = (string) old('category_id', $editProduct['category_id'] ?? ''); @endphp
                   @foreach ($categories as $category)
-                    <option value="{{ (int) $category['id'] }}" data-slug="{{ strtolower((string) $category['slug']) }}"
+                    <option value="{{ (int) $category['id'] }}" data-slug="{{ strtolower((string) $category['slug']) }}" data-has-size="{{ (int) ($category['has_size'] ?? 1) === 1 ? '1' : '0' }}"
                       {{ $selectedCategory === (string) $category['id'] ? 'selected' : '' }}>
                       {{ $category['name'] }}
                     </option>
@@ -547,13 +547,25 @@
                 </div>
               </div>
 
+              <!-- Stok untuk kategori tanpa ukuran (disimpan sebagai One Size) -->
+              @php
+                $oneSizeStockDefault = 0;
+                foreach ($editProductSizes as $ps) { $oneSizeStockDefault += (int) ($ps['stock'] ?? 0); }
+              @endphp
+              <div class="form-group-full" id="oneSizeBlock" hidden>
+                <label class="form-label" for="one_size_stock">Stock</label>
+                <input type="number" id="one_size_stock" name="one_size_stock" min="0" class="form-input"
+                       value="{{ old('one_size_stock', $oneSizeStockDefault) }}">
+                <span class="form-hint">This category has no sizes, so you only need to fill in the stock.</span>
+              </div>
+
               <!-- Product Sizes Section -->
-              <div class="form-group-full">
+              <div class="form-group-full" id="sizesBlock">
                 <div class="section-head">
                   <span>Product Sizes</span>
                   <span>Stock & Availability</span>
                 </div>
-                <p class="form-hint" style="margin:10px 0">Each row is one size with its own stock. For products without sizes (e.g. eyewear) use a single &quot;One Size&quot; row.</p>
+                <p class="form-hint" style="margin:10px 0">Each row is one size with its own stock.</p>
                 <div id="sizeEntriesContainer">
                   @php
                     // Saat edit tampilkan ukuran yang ada; kalau tidak, satu baris kosong.
@@ -817,6 +829,26 @@
       });
 
       addSizeBtn.addEventListener('click', addSizeEntry);
+
+      // Kategori tanpa ukuran: sembunyikan baris ukuran, cukup isi stok (disimpan sebagai One Size)
+      (function () {
+        const catSel     = document.getElementById('category_id');
+        const sizesBlock = document.getElementById('sizesBlock');
+        const oneBlock   = document.getElementById('oneSizeBlock');
+        if (!catSel || !sizesBlock || !oneBlock) return;
+        function syncSizes() {
+          const opt = catSel.options[catSel.selectedIndex];
+          const noSize = !!(opt && opt.value && opt.dataset.hasSize === '0');
+          sizesBlock.hidden = noSize;
+          oneBlock.hidden = !noSize;
+          // disabled = tidak ikut dikirim & tidak dicek "required"
+          sizesBlock.querySelectorAll('select, input').forEach(el => { el.disabled = noSize; });
+          oneBlock.querySelectorAll('input').forEach(el => { el.disabled = !noSize; el.required = noSize; });
+        }
+        catSel.addEventListener('change', syncSizes);
+        addSizeBtn.addEventListener('click', () => setTimeout(syncSizes));
+        syncSizes();
+      })();
 
       // Pilihan warna untuk foto = nama warna yang sedang diisi di baris ukuran
       const imgColorSel = document.getElementById('detail_image_color');

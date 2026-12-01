@@ -59,7 +59,6 @@ Ringkas:
       KASERA_ENABLED=1, KASERA_API_KEY, KASERA_WEBHOOK_SECRET
       RAJAONGKIR_API_KEY, EXCHANGERATE_API_KEY
       SMTP_PASSWORD, ADMIN_SMTP_PASSWORD
-      ADMIN_PASSWORD_HASH
  3. Buat APP_KEY:      php artisan key:generate
  4. Pastikan APP_ENV=production dan APP_DEBUG=false.
 

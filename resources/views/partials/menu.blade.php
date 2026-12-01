@@ -21,7 +21,7 @@
         </div>
       </div>
       <a href="{{ url('lookbook') }}">Lookbook</a>
-      <a href="{{ url('research') }}">Research</a>
+      <a href="{{ url('blogs') }}">Blogs</a>
       <a href="{{ url('about') }}">About</a>
       <a href="{{ url('/?choose_currency=1') }}">Currency ({{ ddDisplayCurrency() }})</a>
       <button id="openAccountBtnMobile">Account</button>

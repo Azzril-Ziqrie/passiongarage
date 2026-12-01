@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Actions\Admin\Catalog;
 
 use App\Http\Payloads\Admin\Catalog\SaveProductPayload;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductSize;
+use App\Models\Size;
 use App\Services\CurrencyService;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -17,6 +19,7 @@ use Throwable;
  * Simpan produk dari Product Manager (dulu blok POST di admin/dashboard-product.php):
  * upload thumbnail / size chart / gambar detail, insert atau update produk, hapus gambar detail yang dicentang,
  * tambah gambar detail baru di akhir urutan, lalu ganti seluruh baris ukuran (product_sizes).
+ * Kategori tanpa ukuran (has_size = 0): baris ukuran dari form diabaikan, disimpan satu baris "One Size".
  *
  * Mengembalikan id produk. Semua kegagalan dilempar sebagai CatalogActionException dengan pesan final.
  */
@@ -94,7 +97,7 @@ final readonly class SaveProduct
             }
 
             $this->appendDetailImages($productId, $detailImagePaths);
-            $this->replaceVariants($productId, $payload->variants);
+            $this->replaceVariants($productId, $this->variantsFor($payload));
 
             return $productId;
         });
@@ -149,6 +152,32 @@ final readonly class SaveProduct
                 'sort_order' => $startOrder + $index + 1,
             ]);
         }
+    }
+
+    /**
+     * Baris ukuran yang disimpan. Kategori tanpa ukuran → satu baris "One Size" berisi stok dari one_size_stock.
+     *
+     * @return list<array{size_id: int, stock: int, is_active: bool}>
+     */
+    private function variantsFor(SaveProductPayload $payload): array
+    {
+        $hasSize = Category::query()->whereKey($payload->categoryId)->value('has_size');
+        if ($hasSize === null || (int) $hasSize === 1) {
+            return $payload->variants;
+        }
+
+        return [['size_id' => $this->oneSizeId(), 'stock' => $payload->oneSizeStock, 'is_active' => true]];
+    }
+
+    /** ID ukuran "One Size" di master sizes (dibuat kalau belum ada). */
+    private function oneSizeId(): int
+    {
+        $id = (int) Size::query()
+            ->whereRaw("LOWER(TRIM(name)) IN ('one size', 'onesize', 'default')")
+            ->orderBy('id')
+            ->value('id');
+
+        return $id > 0 ? $id : (int) Size::query()->insertGetId(['name' => 'One Size', 'sort_order' => 99]);
     }
 
     /** @param list<array{size_id: int, stock: int, is_active: bool}> $variants */
