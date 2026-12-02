@@ -28,13 +28,13 @@
   #global-loader.hidden .loader-stack { transform: scale(1.1); opacity: 0; filter: blur(8px); }
 
   /* Panggung: kanvas partikel di bawah, logo asli di atas (tepat di posisi yang sama). */
-  .loader-stage { position: relative; width: 280px; height: 280px; }
+  .loader-stage { position: relative; width: 190px; height: 190px; }
   .loader-particles { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .5s ease; }
   .loader-logo {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 96px;
+    width: 64px;
     height: auto;
     transform: translate(-50%, -50%);
     opacity: 0;
@@ -77,9 +77,9 @@
   /* ── Intro logo: partikel → logo ─────────────────────────── */
 
   var TIMING       = { duration: 1050, stagger: 380 }; // ms; total ±1,4 detik sampai logo utuh
-  var PARTICLE_GAP = 2.6;  // jarak sampel (px CSS) di dalam bentuk logo
-  var DOT_SIZE     = 1.7;
-  var PARTICLE_SCATTER = 70; // seberapa jauh (px) partikel tersebar dari tempatnya di awal
+  var PARTICLE_GAP = 1.8;  // jarak sampel (px CSS) di dalam bentuk logo
+  var DOT_SIZE     = 1.2;
+  var PARTICLE_SCATTER = 48; // seberapa jauh (px) partikel tersebar dari tempatnya di awal
   var INK          = '#111';
 
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
