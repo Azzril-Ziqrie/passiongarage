@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace App\Actions\Admin\Catalog;
 
+use App\Actions\Media\StoreUploadedImage;
 use Illuminate\Http\UploadedFile;
 use RuntimeException;
-use Symfony\Component\HttpFoundation\File\Exception\FileException;
 
 /**
  * Simpan satu gambar produk ke public/assets/images/products/ (dulu uploadImage() di dashboard-product.php).
- * Tipe dicek dari isi file (finfo), nama file uniqid('product_', true) + ekstensi; tanpa resize.
+ * Tipe dicek dari isi file (finfo), nama file uniqid('product_', true); diperkecil (lebar maks 2000px) dan jadi WEBP via StoreUploadedImage (GIF apa adanya).
  * Mengembalikan path relatif yang disimpan di database, mis. "assets/images/products/product_….jpg".
  */
 final readonly class StoreProductImage
 {
+    public function __construct(private StoreUploadedImage $storeImage)
+    {
+    }
+
     public const UPLOAD_BASE_PATH = 'assets/images/products/';
 
     private const ALLOWED_MIME = [
@@ -35,20 +39,11 @@ final readonly class StoreProductImage
             throw new RuntimeException('Only JPG, PNG, WEBP, and GIF files are allowed.');
         }
 
-        $uploadDir = public_path(self::UPLOAD_BASE_PATH);
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0777, true);
-        }
-
-        $filename = uniqid('product_', true) . '.' . self::ALLOWED_MIME[$mime];
-
         try {
-            $file->move($uploadDir, $filename);
-        } catch (FileException) {
+            return (string) $this->storeImage->handle($file, public_path(self::UPLOAD_BASE_PATH), self::UPLOAD_BASE_PATH, 'product_');
+        } catch (\Throwable) {
             throw new RuntimeException('Failed to move uploaded image.');
         }
-
-        return self::UPLOAD_BASE_PATH . $filename;
     }
 
     private function detectMime(string $path): string

@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace App\Actions\Admin\Content;
 
+use App\Actions\Media\StoreUploadedImage;
 use Illuminate\Http\UploadedFile;
 use RuntimeException;
 
 /**
- * Simpan gambar upload apa adanya (tanpa kompresi) ke folder di public/, nama uniqid($prefix, true).ext.
+ * Simpan gambar upload ke folder di public/ lewat StoreUploadedImage: JPG/PNG/WEBP diperkecil & jadi WEBP, GIF apa adanya.
  * Dipakai artikel blog (dulu blogUploadImage()) dan lookbook (dulu uploadLookbookImage()).
  * Pesan error bisa diatur per pemanggil supaya sama persis dengan versi lama.
  */
 final readonly class StoreOriginalImage
 {
+    public function __construct(private StoreUploadedImage $storeImage)
+    {
+    }
+
     public const ALLOWED_MIME = [
         'image/jpeg' => 'jpg',
         'image/png'  => 'png',
@@ -38,19 +43,11 @@ final readonly class StoreOriginalImage
             throw new RuntimeException($messages['type']);
         }
 
-        $dirAbs = public_path($dirWeb);
-        if (!is_dir($dirAbs)) {
-            @mkdir($dirAbs, 0777, true);
-        }
-
-        $filename = uniqid($prefix, true) . '.' . self::ALLOWED_MIME[$mime];
         try {
-            $file->move($dirAbs, $filename);
+            return (string) $this->storeImage->handle($file, public_path($dirWeb), $dirWeb, $prefix);
         } catch (\Throwable $e) {
             throw new RuntimeException($messages['move']);
         }
-
-        return $dirWeb . $filename;
     }
 
     /** Hapus file di bawah public/ (path relatif dari DB). */
