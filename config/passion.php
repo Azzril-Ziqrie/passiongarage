@@ -11,7 +11,7 @@
 return [
 
     'brand_name' => 'PassionGarage',
-    'store_email' => 'info@passiongarage.co',
+    'store_email' => 'info@passion-garage.id',
     'site_url' => env('SITE_BASE_URL', 'https://passion-garage.id'),
 
     'admin' => [
@@ -50,9 +50,9 @@ return [
     'smtp' => [
         'host'       => env('SMTP_HOST', 'smtp.hostinger.com'),
         'port'       => (int) env('SMTP_PORT', 465), // 465 = SSL, 587 = STARTTLS
-        'username'   => env('SMTP_USERNAME', 'info@passiongarage.co'),
+        'username'   => env('SMTP_USERNAME', 'info@passion-garage.id'),
         'password'   => env('SMTP_PASSWORD', ''),
-        'from_email' => env('SMTP_FROM_EMAIL', 'info@passiongarage.co'),
+        'from_email' => env('SMTP_FROM_EMAIL', 'info@passion-garage.id'),
     ],
 
     // SMTP untuk email resi dari admin (dulu admin/send-resi.php); kosong = pakai SMTP_PASSWORD

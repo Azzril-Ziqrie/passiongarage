@@ -32,7 +32,7 @@ final class Brand
     public const WHATSAPP = 'https://wa.me/6282197404484';
 
     // Alamat email kontak (halaman Contact Us). Kosong = kartu email disembunyikan.
-    public const EMAIL = 'info@passiongarage.co';
+    public const EMAIL = 'info@passion-garage.id';
 
     // Kotak newsletter di footer (kirim ke /newsletter). false = disembunyikan.
     public const NEWSLETTER = true;

@@ -11,7 +11,7 @@ namespace App\Actions\Admin\Orders;
 final readonly class BuildShippingEmail
 {
     public const STORE_NAME = 'PassionGarage';
-    public const STORE_EMAIL = 'info@passiongarage.co';
+    public const STORE_EMAIL = 'info@passion-garage.id';
     public const STORE_URL = 'https://passion-garage.id';
 
     /** Nilai kolom order, atau $fallback kalau kosong (dulu orderValue()). @param array<string, mixed> $order */
