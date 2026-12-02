@@ -83,10 +83,10 @@
     }, true);
     strip.addEventListener('dragstart', function (e) { e.preventDefault(); });
   }
-  document.querySelectorAll('.journal-strip, .tiles').forEach(enableDragScroll);
+  document.querySelectorAll('.journal-strip, .tiles, .media--bottom .media-strip').forEach(enableDragScroll);
 
-  /* ── baris media di bawah produk (mobile): satu item per layar, geser otomatis, panah kiri/kanan ──
-     Desktop tidak berubah (panah disembunyikan CSS). Interaksi pengguna (geser/ketuk panah) mereset timer. */
+  /* ── baris media di bawah produk (mobile & desktop): satu item per layar, geser otomatis, panah kiri/kanan ──
+     Interaksi pengguna (geser/ketuk panah) mereset timer. */
   (function () {
     var strip = document.querySelector('.media--bottom .media-strip');
     if (!strip || strip.children.length < 2) return;
@@ -109,7 +109,7 @@
     }
     function schedule() {
       clearTimeout(timer);
-      if (!mobile.matches || reduceMotion) return;
+      if (reduceMotion) return;
       timer = setTimeout(function tick() {
         if (document.hidden) { timer = setTimeout(tick, 1000); return; }
         go(current() + 1);
