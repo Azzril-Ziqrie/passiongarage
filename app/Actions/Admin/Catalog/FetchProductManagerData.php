@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Admin\Catalog;
 
 use App\Models\Category;
+use App\Support\CategoryTree;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductSize;
@@ -81,13 +82,13 @@ final readonly class FetchProductManagerData
         }
 
         return [
-            'categories' => $this->rows(
+            'categories' => CategoryTree::flatten($this->rows(
                 Category::query()->toBase()
-                    ->select(['id', 'name', 'slug', 'has_size'])
+                    ->select(['id', 'parent_id', 'name', 'slug', 'has_size'])
                     ->orderByRaw("FIELD(slug, 'fashion', 'perfume', 'experimental-works')")
                     ->orderBy('name')
                     ->get(),
-            ),
+            )),
             'sizes' => $this->rows(
                 Size::query()->toBase()
                     ->select(['id', 'name', 'sort_order'])

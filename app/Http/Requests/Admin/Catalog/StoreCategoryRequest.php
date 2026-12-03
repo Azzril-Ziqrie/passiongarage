@@ -15,6 +15,7 @@ final class StoreCategoryRequest extends CatalogFormRequest
         return [
             'name' => ['nullable', 'string'],
             'slug' => ['nullable', 'string'],
+            'parent_id' => ['nullable', 'integer'],
         ];
     }
 
@@ -44,6 +45,7 @@ final class StoreCategoryRequest extends CatalogFormRequest
             name: $this->text('name'),
             slug: $this->text('slug'),
             hasSize: $this->has('has_size'),
+            parentId: (int) $this->input('parent_id', 0) ?: null,
         );
     }
 

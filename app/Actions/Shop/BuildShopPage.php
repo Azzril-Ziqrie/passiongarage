@@ -46,10 +46,20 @@ final readonly class BuildShopPage
         $catalog = $isFiltered ? $this->fetchProducts->handle('', '', false) : $products;
         $catalog = $this->sortProducts($catalog, self::SORT_FEATURED);
 
+        // slug => daftar slug dirinya + semua induknya, supaya section ikut menghitung produk di bawahnya
+        $lineage = [];
+        $stack = [];
+        foreach ($categories as $cat) {
+            $stack = array_slice($stack, 0, $cat['depth']);
+            $stack[] = (string) $cat['slug'];
+            $lineage[(string) $cat['slug']] = $stack;
+        }
+
         $categoryThumb = [];
         $categoryCount = [];
         foreach ($catalog as $item) {
-            $slugs = [(string) ($item['category_slug'] ?? '')];
+            $own = (string) ($item['category_slug'] ?? '');
+            $slugs = $lineage[$own] ?? [$own];
             if (!empty($item['is_new'])) {
                 $slugs[] = FetchProducts::NEW_CATEGORY_SLUG; // kategori "new" memuat semua produk bertanda baru
             }

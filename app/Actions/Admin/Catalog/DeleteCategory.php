@@ -21,6 +21,10 @@ final readonly class DeleteCategory
             );
         }
 
+        if (Category::query()->where('parent_id', $payload->categoryId)->exists()) {
+            throw new CatalogActionException('Error: Cannot delete category, it still has sub categories. Move or delete them first.');
+        }
+
         try {
             Category::query()->whereKey($payload->categoryId)->delete();
         } catch (Throwable $e) {

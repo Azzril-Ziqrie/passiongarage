@@ -16,7 +16,7 @@
         <div class="dropdown-menu">
           <a href="{{ url('shop') }}">All</a>
           @foreach ($ctx['categories'] as $cat)
-            <a href="{{ $ctx['categoryBase'] }}?category={{ urlencode((string) $cat['slug']) }}">{{ sentenceCase((string) $cat['name']) }}</a>
+            <a href="{{ $ctx['categoryBase'] }}?category={{ urlencode((string) $cat['slug']) }}" style="padding-left:{{ $cat['depth'] * 16 }}px">{{ sentenceCase((string) $cat['name']) }}</a>
           @endforeach
         </div>
       </div>

@@ -189,4 +189,20 @@
     var focusTarget = gate.querySelector('a.cg-rec') || $('cgDialog');
     if (focusTarget) focusTarget.focus({ preventScroll: true });
   })();
+
+  /* ── bar pengumuman: sembunyi saat scroll ke bawah, muncul lagi saat scroll ke atas ── */
+  (function () {
+    var bar = document.querySelector('.announce');
+    if (!bar) return;
+    var STEP = 6;   // abaikan getaran scroll kecil supaya bar tidak berkedip
+    var lastY = Math.max(window.scrollY, 0), ticking = false;
+    function update() {
+      var y = Math.max(window.scrollY, 0);   // rubber-band iOS bisa memberi nilai negatif
+      ticking = false;
+      if (y > bar.offsetHeight && Math.abs(y - lastY) < STEP) return;
+      document.body.classList.toggle('announce-hidden', y > bar.offsetHeight && y > lastY);
+      lastY = y;
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  })();
 })();

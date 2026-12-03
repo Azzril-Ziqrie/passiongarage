@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Catalog;
 
+use App\Support\CategoryTree;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -58,8 +59,14 @@ final readonly class FetchProducts
         if ($category !== '') {
             // Kategori "new" juga memuat produk bertanda baru (is_new) di kategori lain.
             $includeNew = strtolower($category) === self::NEW_CATEGORY_SLUG;
-            $sql .= $includeNew ? ' AND (c.slug = :category OR p.is_new = 1)' : ' AND c.slug = :category';
-            $params['category'] = $category;
+            // Section / sub kategori juga memuat produk di semua kategori di bawahnya.
+            $in = [];
+            foreach ($this->slugsWithDescendants($category) as $i => $slug) {
+                $in[] = ":category$i";
+                $params["category$i"] = $slug;
+            }
+            $match = 'c.slug IN ('.implode(', ', $in).')';
+            $sql .= $includeNew ? " AND ($match OR p.is_new = 1)" : " AND $match";
         }
 
         $sql .= ' ORDER BY p.sort_order ASC, p.id DESC';
@@ -77,5 +84,18 @@ final readonly class FetchProducts
         }
 
         return array_values(array_filter($rows, static fn (array $p): bool => (int) ($p['is_in_stock'] ?? 1) === 1));
+    }
+
+    /** @return list<string> */
+    private function slugsWithDescendants(string $slug): array
+    {
+        $categories = (new FetchCategories)->handle();
+        foreach ($categories as $c) {
+            if (strcasecmp((string) $c['slug'], $slug) === 0) {
+                return [$slug, ...array_column(CategoryTree::descendants($categories, (int) $c['id']), 'slug')];
+            }
+        }
+
+        return [$slug];
     }
 }

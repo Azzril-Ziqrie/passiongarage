@@ -360,6 +360,19 @@
               <span class="form-hint">Must be lowercase and use hyphens instead of spaces (no symbols).</span>
             </div>
 
+            <div class="form-group">
+              <label class="form-label" for="parent_id">Parent (inside which category?)</label>
+              <select id="parent_id" name="parent_id" class="form-input">
+                <option value="">— None (top level) —</option>
+                @foreach ($categories as $option)
+                  @if ($option['depth'] < \App\Support\CategoryTree::MAX_DEPTH - 1)
+                    <option value="{{ $option['id'] }}">{{ $option['path'] }}</option>
+                  @endif
+                @endforeach
+              </select>
+              <span class="form-hint">Choose PGMerch or Vintage to make a sub category, or a sub category to add a category inside it.</span>
+            </div>
+
             <div class="form-group" style="display:flex;align-items:center;gap:8px;">
               <input type="checkbox" id="has_size" name="has_size" value="1" style="width:18px;height:18px;cursor:pointer;accent-color:#111;">
               <label class="form-label" for="has_size" style="margin-bottom:0;cursor:pointer;text-transform:none;font-size:13px;">
@@ -395,7 +408,7 @@
                   @foreach ($categories as $cat)
                     <tr>
                       <td>{{ $cat['id'] }}</td>
-                      <td><strong>{{ $cat['name'] }}</strong></td>
+                      <td style="padding-left:{{ 12 + $cat['depth'] * 20 }}px">{{ $cat['depth'] ? '↳ ' : '' }}<strong>{{ $cat['name'] }}</strong></td>
                       <td>{{ $cat['slug'] }}</td>
                       <td>
                         @if ($cat['has_size'])
@@ -412,6 +425,7 @@
                           data-id="{{ $cat['id'] }}"
                           data-name="{{ $cat['name'] }}"
                           data-slug="{{ $cat['slug'] }}"
+                          data-parent="{{ $cat['parent_id'] }}"
                           data-has-size="{{ $cat['has_size'] ? '1' : '0' }}"
                         >Edit</button>
                         <form action="{{ url('admin/dashboard-categories/delete') }}" method="POST" class="inline-form js-delete-category"
@@ -456,6 +470,19 @@
             <span class="form-hint">Must be lowercase and use hyphens instead of spaces (no symbols).</span>
           </div>
 
+            <div class="form-group">
+              <label class="form-label" for="edit_parent_id">Parent (inside which category?)</label>
+              <select id="edit_parent_id" name="parent_id" class="form-input">
+                <option value="">— None (top level) —</option>
+                @foreach ($categories as $option)
+                  @if ($option['depth'] < \App\Support\CategoryTree::MAX_DEPTH - 1)
+                    <option value="{{ $option['id'] }}">{{ $option['path'] }}</option>
+                  @endif
+                @endforeach
+              </select>
+              <span class="form-hint">Choose PGMerch or Vintage to make a sub category, or a sub category to add a category inside it.</span>
+            </div>
+
           <div class="form-group" style="display:flex;align-items:center;gap:8px;">
             <input type="checkbox" id="edit_has_size" name="has_size" value="1" style="width:18px;height:18px;cursor:pointer;accent-color:#111;">
             <label class="form-label" for="edit_has_size" style="margin-bottom:0;cursor:pointer;text-transform:none;font-size:13px;">
@@ -498,6 +525,7 @@
           editId.value   = btn.dataset.id;
           editName.value = btn.dataset.name;
           editSlug.value = btn.dataset.slug;
+          document.getElementById('edit_parent_id').value = btn.dataset.parent;
           if (editHasSize) editHasSize.checked = btn.dataset.hasSize === '1';
           editModal.classList.add('open');
         });

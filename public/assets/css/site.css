@@ -93,6 +93,33 @@ button{cursor:pointer;background:none;border:none}
   .nav-right{margin-right:-14px}
 }
 
+/* desktop: link kategori di kiri, logo di tengah, mata uang · Account · Search · Cart di kanan */
+.nav-links,.nav-right .nav-currency{display:none}
+@media(min-width:900px){
+  .navbar{--nav-gap:clamp(18px,2vw,30px)}
+  .navbar,body.home .navbar{padding:0 clamp(24px,3vw,44px)}
+  .navbar .menu-icon-wrap,.nav-right .nav-about{display:none}
+  .navbar .nav-left{margin-left:0;align-self:stretch}
+  .nav-links{display:flex;align-self:stretch;gap:var(--nav-gap)}
+  .nav-links>a,.nav-drop{display:flex;align-items:center}
+  .navbar .nav-center{position:absolute;left:50%;top:0;bottom:0;display:flex;align-items:center;transform:translateX(-50%);order:0}
+  .navbar--overlay:not(.is-solid) .brand-mark{opacity:1;pointer-events:auto}
+  .nav-right{gap:var(--nav-gap)}
+  .nav-right .nav-currency{display:flex;align-items:center;gap:7px;font-weight:700}
+  .nav-currency img{width:18px;height:12px;object-fit:cover}
+  .navbar .nav-btn,.navbar .search-form input{font-size:11px;text-transform:uppercase;white-space:nowrap}
+  .navbar .search-form input{width:52px}
+  .navbar .search-form input:focus{width:130px}
+  .navbar a.nav-btn:hover,.navbar button.nav-btn:hover{opacity:.6}
+  /* dropdown section: menempel di dasar navbar (tanpa celah, jadi hover tidak putus); focus-within untuk keyboard */
+  .nav-drop{position:relative}
+  .nav-drop__menu{position:absolute;top:100%;left:-16px;display:flex;flex-direction:column;min-width:160px;padding:8px 0;background:#fff;color:var(--ink);box-shadow:0 8px 20px rgba(0,0,0,.08);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s}
+  .nav-drop__menu .nav-btn{padding:7px 16px;text-shadow:none}
+  .nav-drop__menu .nav-drop__item--0{font-weight:700}
+  .nav-drop__menu .nav-drop__item--1{padding-left:28px;color:var(--ink-2)}
+  .nav-drop:hover .nav-drop__menu,.nav-drop:focus-within .nav-drop__menu{opacity:1;visibility:visible}
+}
+
 /* ── overlay + panels (menu, cart) ───────────────────────── */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.2);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;z-index:70}
 .overlay.active{opacity:1;visibility:visible}

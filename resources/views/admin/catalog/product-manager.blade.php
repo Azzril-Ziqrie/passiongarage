@@ -463,7 +463,7 @@
                   @foreach ($categories as $category)
                     <option value="{{ (int) $category['id'] }}" data-slug="{{ strtolower((string) $category['slug']) }}" data-has-size="{{ (int) ($category['has_size'] ?? 1) === 1 ? '1' : '0' }}"
                       {{ $selectedCategory === (string) $category['id'] ? 'selected' : '' }}>
-                      {{ $category['name'] }}
+                      {{ $category['path'] ?? $category['name'] }}
                     </option>
                   @endforeach
                 </select>
