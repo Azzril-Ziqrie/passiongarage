@@ -17,8 +17,8 @@ final readonly class SaveAnnouncementSettings
         private SettingsService $settings,
     ) {}
 
-    public function handle(array $settings): void
+    public function handle(array $settings, string $key = AnnouncementRules::KEY): void
     {
-        $this->settings->saveAdminValue(AnnouncementRules::KEY, (string) json_encode($settings, JSON_UNESCAPED_UNICODE));
+        $this->settings->saveAdminValue($key, (string) json_encode($settings, JSON_UNESCAPED_UNICODE));
     }
 }

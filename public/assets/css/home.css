@@ -56,7 +56,7 @@ body.cg-lock{overflow:hidden}
 }
 
 /* ══ halaman depan — tata letak mengikuti referensi (SNIDER.png) ══════════════
-   Urutan: navbar → hero slideshow → link shop → journal → produk → info toko → tile → footer.
+   Urutan: navbar → hero slideshow → link shop → journal → produk → info toko → footer.
    Desktop memakai grid 8 kolom (--home-cols) supaya kolom Journal, info toko, tile, dan footer sejajar;
    mobile menumpuk ke satu kolom dengan baris yang bisa digeser. */
 body.home{
@@ -110,8 +110,8 @@ body.home .brand-mark img{height:34px}
 .journal-strip{display:flex;gap:var(--home-gap);overflow-x:auto;padding:0 var(--gutter);scroll-snap-type:x proximity;scroll-padding-inline:var(--gutter);scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .journal-strip::-webkit-scrollbar{display:none}
 /* baris yang bisa diseret dengan mouse (home.js → enableDragScroll) */
-.journal-strip.is-scrollable,.tiles.is-scrollable{cursor:grab}
-.journal-strip.is-dragging,.tiles.is-dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.journal-strip.is-scrollable{cursor:grab}
+.journal-strip.is-dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
 .journal-card{flex:0 0 clamp(280px,30vw,520px);display:flex;flex-direction:column;gap:2px;scroll-snap-align:start;font-size:var(--home-text);letter-spacing:.01em;transition:opacity .2s ease}
 .journal-card:active{opacity:.7}
 .journal-card img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:12px;background:var(--tile);-webkit-user-drag:none}
@@ -121,19 +121,52 @@ body.home .brand-mark img{height:34px}
 .journal-card__more{align-self:flex-start;margin-top:2px}
 @media(max-width:700px){.journal-card{flex-basis:min(82vw,460px)}}
 
+/* ── tombol panah baris geser (produk & community) ───────── */
+.slider-nav{display:flex;gap:8px;margin-left:auto}
+.slider-nav[hidden]{display:none}
+.slider-nav button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--ink);transition:opacity .2s ease,transform .12s ease-out}
+.slider-nav button:active{transform:var(--press)}
+.slider-nav button:disabled{opacity:.35;cursor:default;transform:none}
+.slider-nav svg{width:20px;height:20px}
+.shelf .slider-nav button{background:var(--tile)}
+
+/* ── produk di beranda: satu baris, digeser; produk berikutnya mengintip di tepi kanan ── */
+body.home .shelf-head{flex-direction:row;align-items:center}
+body.home .shelf-head--nav{padding-top:0}
+.product-row{display:grid;grid-auto-flow:column;grid-auto-columns:22.6%;gap:14px;margin:0 calc(-1 * var(--gutter));padding:0 var(--gutter);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:var(--gutter);scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.product-row::-webkit-scrollbar{display:none}
+.product-row > *{scroll-snap-align:start;min-width:0}
+.product-row:focus-visible,.product-row > :focus-visible{outline-offset:-2px}
+.product-row.is-scrollable{cursor:grab}
+.product-row.is-dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
+@media(max-width:1100px){.product-row{grid-auto-columns:30%}}
+@media(max-width:700px){.product-row{grid-auto-columns:44%;gap:8px}}
+
+/* ── community: judul + kartu putih (foto kiri, nama & @username kanan), digeser ke kanan ──
+   Kartu pertama sejajar judul; kartu berikutnya sengaja mengintip di tepi kanan sebagai petunjuk bisa digeser.
+   Jarak atas datang dari padding .shelf di atasnya. */
+.community{margin-bottom:clamp(56px,6vw,80px);padding:clamp(20px,2.4vw,32px) 0;background:#f1f0ed}
+.community-head{display:flex;align-items:center;gap:16px;min-height:44px;padding:0 var(--gutter);margin-bottom:clamp(12px,1.4vw,20px)}
+.community-title{font-size:clamp(22px,2.1vw,36px);font-weight:400;letter-spacing:-.01em;line-height:1.2}
+.community-strip{display:flex;gap:16px;overflow-x:auto;padding:0 var(--gutter);scroll-snap-type:x proximity;scroll-padding-inline:var(--gutter);scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.community-strip::-webkit-scrollbar{display:none}
+.community-strip:focus-visible,.community-card:focus-visible{outline-offset:-2px}
+.community-strip.is-scrollable{cursor:grab}
+.community-strip.is-dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.community-card{flex:0 0 46%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);aspect-ratio:3/2;overflow:hidden;border-radius:var(--r-lg);background:#fff;scroll-snap-align:start}
+.community-card img{width:100%;height:100%;min-height:0;object-fit:cover;background:var(--tile);-webkit-user-drag:none}
+.community-info{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;padding:16px clamp(16px,3.5vw,56px);font-size:clamp(13px,.95vw,16px);overflow-wrap:anywhere}
+.community-handle{color:var(--ink-2);text-transform:uppercase}
+@media(max-width:899px){.community-card{flex-basis:80%}}
+/* HP: foto di atas, nama di bawah, supaya @username panjang tidak terpotong-potong */
+@media(max-width:600px){
+  .community-card{flex-basis:78%;display:flex;flex-direction:column;aspect-ratio:auto}
+  .community-card img{height:auto;aspect-ratio:4/5}
+  .community-info{padding:14px 16px 16px}
+}
+
 /* ── kategori: beri napas dari banner/journal di atasnya (sebelumnya hanya 14px) ── */
 body.home .category-bar{padding-top:clamp(40px,6vw,80px)}
-
-/* ── tile kategori: rata kiri di margin halaman, selebar satu kolom grid; kalau banyak, digeser ke kanan ── */
-.tiles{display:flex;gap:var(--home-gap);overflow-x:auto;padding:0 var(--gutter) clamp(56px,8vw,112px);scroll-snap-type:x proximity;scroll-padding-inline:var(--gutter);scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.tiles::-webkit-scrollbar{display:none}
-.tile{flex:0 0 min(42vw,320px);display:flex;flex-direction:column;gap:10px;scroll-snap-align:start;font-size:var(--home-text);letter-spacing:.01em;transition:opacity .2s ease}
-.tile:active{opacity:.7}
-.tile img{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--tile);-webkit-user-drag:none}
-@media(min-width:900px){
-  .tiles{padding-bottom:clamp(72px,8vw,128px)}
-  .tile{flex:0 0 calc((100% - 2 * var(--gutter) - 7 * var(--home-gap)) / 8)}
-}
 
 /* ── footer di beranda: grid 8 kolom — tautan | Newsletter | logo | tautan | legal ──
    Semua kolom memakai metrik teks yang sama (12px, leading 1.6, padding atas 2px) supaya baris pertama tiap kolom
@@ -226,11 +259,13 @@ body.home .footer-copy{font-size:inherit;line-height:inherit}
 body.home.has-announce{--announce-h:38px}
 body.home.has-announce .navbar{top:var(--announce-h)}
 /* scroll ke bawah: bar pengumuman naik keluar layar dan navbar mengisi tempatnya; scroll ke atas: muncul lagi (home.js) */
-body.home.has-announce .announce,body.home.has-announce .navbar{transition:transform .35s var(--ease)}
-body.home.has-announce.announce-hidden .announce,body.home.has-announce.announce-hidden .navbar{transform:translateY(calc(var(--announce-h) * -1))}
-body.home.has-announce .announce:focus-within{transform:none}
-@media(prefers-reduced-motion:reduce){body.home.has-announce .announce,body.home.has-announce .navbar{transition:none}}
+body.home.has-announce .announce:not(.announce--inline),body.home.has-announce .navbar{transition:transform .35s var(--ease)}
+body.home.has-announce.announce-hidden .announce:not(.announce--inline),body.home.has-announce.announce-hidden .navbar{transform:translateY(calc(var(--announce-h) * -1))}
+body.home.has-announce .announce:not(.announce--inline):focus-within{transform:none}
+@media(prefers-reduced-motion:reduce){body.home.has-announce .announce:not(.announce--inline),body.home.has-announce .navbar{transition:none}}
 .announce{position:fixed;top:0;left:0;right:0;z-index:61;overflow:hidden;height:var(--announce-h);background:var(--bg);border-bottom:1px solid var(--line-strong);color:var(--ink);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+/* bar kedua di dalam isi halaman (di atas section Community): ikut tergulung, tidak menempel */
+.announce.announce--inline{position:relative;z-index:auto;height:38px;border-top:1px solid var(--line-strong)}
 .announce__msg{display:inline-block;padding:0 28px;white-space:nowrap;color:inherit}
 a.announce__msg:hover{text-decoration:underline;text-underline-offset:3px}
 .announce__sep{opacity:.4}

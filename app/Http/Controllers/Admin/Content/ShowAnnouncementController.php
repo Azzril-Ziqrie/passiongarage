@@ -24,11 +24,13 @@ final class ShowAnnouncementController
         $alerts = $this->alerts($request);
         $oldInput = $request->session()->getOldInput();
 
-        // Simpan gagal → form menampilkan isian terakhir (sudah dirapikan), seperti versi lama.
-        $settings = $alerts['error'] !== '' && $oldInput !== []
-            ? AnnouncementRules::normalize($oldInput)
-            : $this->getSettings->handle();
+        $bars = [];
+        foreach (AnnouncementRules::BARS as $bar => $key) {
+            // Simpan gagal → form bar itu menampilkan isian terakhir (sudah dirapikan), seperti versi lama.
+            $failed = $alerts['error'] !== '' && $oldInput !== [] && ($oldInput['bar'] ?? 'top') === $bar;
+            $bars[$bar] = $failed ? AnnouncementRules::normalize($oldInput) : $this->getSettings->handle($key);
+        }
 
-        return view('admin.content.announcement', $alerts + ['a' => $settings]);
+        return view('admin.content.announcement', $alerts + ['bars' => $bars]);
     }
 }

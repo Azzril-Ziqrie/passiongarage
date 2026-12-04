@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin\Content;
 
+use App\Actions\HomeMedia\GetCommunitySettings;
 use App\Http\Controllers\Admin\Content\Concerns\ReadsFlashAlerts;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -13,6 +14,10 @@ use Illuminate\Support\Facades\DB;
 final class ShowHomeMediaController
 {
     use ReadsFlashAlerts;
+
+    public function __construct(
+        private readonly GetCommunitySettings $getCommunitySettings,
+    ) {}
 
     public function __invoke(Request $request): View
     {
@@ -33,6 +38,7 @@ final class ShowHomeMediaController
         return view('admin.content.home-media', $this->alerts($request) + [
             'items'   => $items,
             'editing' => $editing,
+            'community' => $this->getCommunitySettings->handle(),
         ]);
     }
 }

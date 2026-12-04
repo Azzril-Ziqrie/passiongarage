@@ -26,6 +26,7 @@ final class SaveAnnouncementRequest extends FormRequest
             'messages'  => ['nullable', 'string'],
             'link'      => ['nullable', 'string'],
             'animation' => ['nullable', 'string'],
+            'bar'       => ['nullable', 'string'],
         ];
     }
 
@@ -57,6 +58,14 @@ final class SaveAnnouncementRequest extends FormRequest
             animation: $settings['animation'],
             speed: $settings['speed'],
         );
+    }
+
+    /** Bar yang disimpan: kunci AnnouncementRules::BARS; selain itu dianggap bar atas. */
+    public function bar(): string
+    {
+        $bar = $this->input('bar');
+
+        return is_string($bar) && isset(AnnouncementRules::BARS[$bar]) ? $bar : 'top';
     }
 
     /** @return array{enabled: bool, messages: string[], link: string, animation: string, speed: int} */

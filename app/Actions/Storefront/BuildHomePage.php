@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace App\Actions\Storefront;
 
 use App\Actions\Announcement\GetAnnouncementForDisplay;
-use App\Actions\Catalog\BuildCategoryTiles;
 use App\Actions\Catalog\FetchCategories;
 use App\Actions\Catalog\FetchProducts;
 use App\Actions\HomeMedia\FetchHomeMedia;
+use App\Actions\HomeMedia\GetCommunitySettings;
 use App\Services\CurrencyService;
+use App\Support\AnnouncementRules;
 use App\Support\Brand;
 use App\Support\HomeMediaRenderer;
 
 /**
  * Data halaman depan (dulu bagian "request" + "data" di index.php + includes/home_data.php).
- * Filter kategori/pencarian menyembunyikan baris media, Journal, dan tile kategori.
+ * Filter kategori/pencarian menyembunyikan baris media dan Journal.
  */
 final readonly class BuildHomePage
 {
@@ -31,7 +32,7 @@ final readonly class BuildHomePage
         private FetchCategories $fetchCategories,
         private FetchProducts $fetchProducts,
         private FetchHomeMedia $fetchHomeMedia,
-        private BuildCategoryTiles $buildCategoryTiles,
+        private GetCommunitySettings $getCommunitySettings,
         private GetAnnouncementForDisplay $getAnnouncement,
         private HomeMediaRenderer $mediaRenderer,
         private CurrencyService $currency,
@@ -46,7 +47,11 @@ final readonly class BuildHomePage
         $rowBottom = $isFiltered ? [] : $this->fetchHomeMedia->handle('bottom');
         $captionId = HomeMediaRenderer::firstVideoId([], $rowBottom);
         $journal   = $isFiltered ? [] : $this->fetchHomeMedia->handle(HomeMediaRenderer::JOURNAL_PLACEMENT);
-        $tiles     = $isFiltered ? [] : $this->buildCategoryTiles->handle($products);
+
+        $community  = $isFiltered ? [] : $this->fetchHomeMedia->handle(HomeMediaRenderer::COMMUNITY_PLACEMENT);
+        $settings   = $this->getCommunitySettings->handle();
+        // Tanpa item Community, produk tidak dipecah.
+        $splitAt    = $community ? $settings['products_before'] : count($products);
 
         $origin = Brand::URL;
 
@@ -59,10 +64,14 @@ final readonly class BuildHomePage
             'notFound'        => $notFound,
             'categories'      => $this->fetchCategories->handle(),
             'products'        => $products,
+            'productsBefore'  => array_slice($products, 0, $splitAt),
+            'productsAfter'   => array_slice($products, $splitAt),
+            'community'       => $community,
+            'communityAnnounce' => $isFiltered ? null : $this->getAnnouncement->handle(AnnouncementRules::COMMUNITY_KEY),
+            'communityTitle'  => $settings['title'],
             'gate'            => $this->currency->gateModel(),
             'announce'        => $this->getAnnouncement->handle(),
             'journal'         => $journal,
-            'tiles'           => $tiles,
             'mediaBottom'     => $this->mediaRenderer->render($rowBottom, Brand::NAME, 'low', $captionId),
             'jsonLd'          => [
                 '@context'   => 'https://schema.org',

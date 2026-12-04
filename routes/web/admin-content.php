@@ -52,6 +52,8 @@ Route::prefix('admin')->name('admin.content.')->group(function (): void {
         Route::post('/lookbook/delete', Content\DeleteLookbookPhotoController::class)->name('lookbook.delete');
         Route::post('/lookbook/toggle', Content\ToggleLookbookPhotoController::class)->name('lookbook.toggle');
 
+        Route::post('/dashboard-home-media/community', Content\SaveCommunitySettingsController::class)->name('home-media.community');
+
         // Pengaturan storefront
         Route::get('/dashboard-announcement', Content\ShowAnnouncementController::class)->name('announcement');
         Route::post('/dashboard-announcement', Content\SaveAnnouncementController::class)->name('announcement.save');

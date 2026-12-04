@@ -13,7 +13,7 @@
     video.pause();
   })();
 
-  /* ── baris geser (Journal, tile kategori): seret dengan mouse, lepas dengan momentum ──
+  /* ── baris geser (Journal, Community): seret dengan mouse, lepas dengan momentum ──
      Sentuhan memakai scroll bawaan browser. Untuk mouse: isi menempel 1:1 pada pointer (pointer capture), kecepatan
      dilepas dari beberapa titik terakhir lalu diteruskan sebagai peluruhan eksponensial — jaraknya = kecepatan × tau,
      sama seperti proyeksi momentum scroll. Klik yang menutup sebuah seretan dibatalkan supaya tidak membuka link. */
@@ -83,7 +83,31 @@
     }, true);
     strip.addEventListener('dragstart', function (e) { e.preventDefault(); });
   }
-  document.querySelectorAll('.journal-strip, .tiles, .media--bottom .media-strip').forEach(enableDragScroll);
+  document.querySelectorAll('.journal-strip, .community-strip, .product-row, .media--bottom .media-strip').forEach(enableDragScroll);
+
+  /* ── baris geser produk & community: tombol sebelumnya/berikutnya (alternatif untuk geser), satu kartu per klik ── */
+  document.querySelectorAll('[data-slider]').forEach(function (section) {
+    var strip = section.querySelector('[data-strip]'), nav = section.querySelector('.slider-nav');
+    if (!strip || !nav) return;
+    var buttons = nav.querySelectorAll('button');
+    function update() {
+      var max = strip.scrollWidth - strip.clientWidth;
+      nav.hidden = max <= 1;
+      buttons[0].disabled = strip.scrollLeft <= 1;
+      buttons[1].disabled = strip.scrollLeft >= max - 1;
+    }
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var cards = strip.children;
+        var step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : strip.clientWidth;
+        strip.scrollBy({ left: step * Number(btn.dataset.dir), behavior: reduceMotion ? 'auto' : 'smooth' });
+      });
+    });
+    strip.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    window.addEventListener('load', update);
+    update();
+  });
 
   /* ── baris media di bawah produk (mobile & desktop): satu item per layar, geser otomatis, panah kiri/kanan ──
      Interaksi pengguna (geser/ketuk panah) mereset timer. */
@@ -192,7 +216,7 @@
 
   /* ── bar pengumuman: sembunyi saat scroll ke bawah, muncul lagi saat scroll ke atas ── */
   (function () {
-    var bar = document.querySelector('.announce');
+    var bar = document.querySelector('.announce:not(.announce--inline)');
     if (!bar) return;
     var STEP = 6;   // abaikan getaran scroll kecil supaya bar tidak berkedip
     var lastY = Math.max(window.scrollY, 0), ticking = false;

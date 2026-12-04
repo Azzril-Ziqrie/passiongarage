@@ -14,9 +14,9 @@ final readonly class GetAnnouncementSettings
         private SettingsService $settings,
     ) {}
 
-    public function handle(): array
+    public function handle(string $key = AnnouncementRules::KEY): array
     {
-        $saved = $this->settings->adminJson(AnnouncementRules::KEY);
+        $saved = $this->settings->adminJson($key);
 
         return is_array($saved) ? AnnouncementRules::normalize($saved) : AnnouncementRules::DEFAULTS;
     }

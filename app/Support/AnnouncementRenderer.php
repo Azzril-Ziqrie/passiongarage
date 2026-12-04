@@ -13,7 +13,7 @@ final readonly class AnnouncementRenderer
     private const MILLISECONDS = 1000;
 
     /** HTML bar. $a berasal dari GetAnnouncementForDisplay. */
-    public function render(array $a): string
+    public function render(array $a, bool $inline = false): string
     {
         $animation = $a['animation'];
         $speed = (int) $a['speed'];
@@ -23,7 +23,7 @@ final readonly class AnnouncementRenderer
 
         $rotates = in_array($animation, AnnouncementRules::ROTATING, true) && count($a['messages']) > 1;
 
-        return '<div class="announce announce--'.esc($animation).'" role="region" aria-label="Announcement"'
+        return '<div class="announce announce--'.esc($animation).($inline ? ' announce--inline' : '').'" role="region" aria-label="Announcement"'
              .' style="--announce-speed:'.$speed.'s">'
              .$body
              .($rotates ? $this->rotatorScript($speed * self::MILLISECONDS) : '')

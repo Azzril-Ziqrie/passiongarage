@@ -15,6 +15,15 @@ final readonly class AnnouncementRules
 {
     public const KEY = 'announcement';
 
+    /** Bar kedua: menempel di atas section Community di beranda. Pengaturannya sama, key terpisah. */
+    public const COMMUNITY_KEY = 'announcement_community';
+
+    /** Nilai field "bar" di form admin → key admin_settings. */
+    public const BARS = [
+        'top' => self::KEY,
+        'community' => self::COMMUNITY_KEY,
+    ];
+
     public const ANIMATIONS = [
         'marquee' => 'Scrolling ticker',
         'slide' => 'Slide up, one message at a time',

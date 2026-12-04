@@ -15,7 +15,11 @@ final readonly class HomeMediaRenderer
         'top' => 'Above products',
         'bottom' => 'Below products',
         'journal' => 'Journal (16:9 landscape)',
+        'community' => 'Community (between products)',
     ];
+
+    /** Kartu foto + nama + @username di antara dua blok produk (pengaturan: App\Support\CommunityRules). */
+    public const COMMUNITY_PLACEMENT = 'community';
 
     /** Foto penempatan 'journal' selalu landscape 16:9; admin memotong tengah saat upload. */
     public const JOURNAL_PLACEMENT = 'journal';

@@ -18,7 +18,7 @@
         <div class="eyebrow">{{ \App\Support\Brand::NAME }} Admin</div>
         <h1 class="headline">Homepage Media</h1>
         <p class="subcopy">
-          One swipeable row of photos and GIFs right below the hero, and one below the products.
+          Swipeable rows of photos and GIFs for the homepage, including the Community cards shown between products.
           Items in a row are shown in <strong>sort order</strong>.
           Photos are compressed to WEBP automatically. For video, upload a short GIF.
         </p>
@@ -60,7 +60,7 @@
                   <option value="{{ $value }}" {{ ($editing['placement'] ?? 'top') === $value ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
               </select>
-              <p class="form-help">“Journal” photos are cropped to 16:9 landscape automatically (a 1600×900 photo needs no cropping). Caption, small text and link are shown under the photo; a link adds a “Read more”.</p>
+              <p class="form-help">“Journal” photos are cropped to 16:9 landscape automatically (a 1600×900 photo needs no cropping). Caption, small text and link are shown under the photo; a link adds a “Read more”. For “Community”, Caption is the name and Small text is the @username; portrait (3:4) photos fit best.</p>
             </div>
 
             <div class="form-group">
@@ -91,6 +91,30 @@
 
           <div class="hero-actions" style="margin-top:14px;">
             <button type="submit" class="btn">{{ $editing ? 'Save changes' : 'Add item' }}</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><span>Community section</span></div>
+      <div class="section-body">
+        <form method="POST" action="{{ url('admin/dashboard-home-media/community') }}">
+          @csrf
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="community_title">Section title</label>
+              <input type="text" name="community_title" id="community_title" class="form-input" maxlength="{{ \App\Support\CommunityRules::TITLE_MAX }}" value="{{ $community['title'] }}" placeholder="Leave empty to hide the title">
+            </div>
+            <div class="form-group">
+              <label for="products_before">Products above the section</label>
+              <input type="number" name="products_before" id="products_before" class="form-input" min="0" max="{{ \App\Support\CommunityRules::PRODUCTS_BEFORE_MAX }}" value="{{ $community['products_before'] }}" required>
+              <p class="form-help">The remaining products are shown below the section. Order: products → Community → products → bottom banner.</p>
+            </div>
+          </div>
+          <p class="form-help">Add the cards with the form above, using placement “Community”. The section stays hidden until at least one card is active.</p>
+          <div class="hero-actions" style="margin-top:14px;">
+            <button type="submit" class="btn">Save section</button>
           </div>
         </form>
       </div>

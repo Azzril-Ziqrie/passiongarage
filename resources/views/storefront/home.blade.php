@@ -117,7 +117,7 @@
       </nav>
     </div>
 
-    <section class="shelf" id="products" aria-label="Products">
+    <section class="shelf" id="products" aria-label="Products" @if (!$isFiltered) data-slider @endif>
       <div class="shelf-head">
         @if ($isFiltered)
           <div class="shelf-title">
@@ -127,6 +127,7 @@
           </div>
         @else
           <div class="shelf-title">Products ({{ count($products) }})</div>
+          @include('partials.slider_nav', ['what' => 'products'])
         @endif
       </div>
 
@@ -138,17 +139,33 @@
             No products yet.
           @endif
         </p>
-      @else
-        <div class="product-grid">
-          @foreach ($products as $product)
+      @elseif ($productsBefore)
+        {{-- beranda: satu baris yang digeser; hasil filter/pencarian: grid --}}
+        <div @if ($isFiltered) class="product-grid" @else class="product-row" data-strip role="region" aria-label="Products row" tabindex="0" @endif>
+          @foreach ($productsBefore as $product)
             {!! renderProductCard($product) !!}
           @endforeach
         </div>
       @endif
     </section>
 
-    @if ($tiles)
-      @include('partials.home_tiles', ['tiles' => $tiles])
+    @include('partials.announcement', ['announce' => $communityAnnounce, 'inline' => true])
+
+    @if ($community)
+      @include('partials.home_community', ['community' => $community, 'title' => $communityTitle])
+
+      @if ($productsAfter)
+      <section class="shelf" aria-label="More products" data-slider>
+        <div class="shelf-head shelf-head--nav">
+          @include('partials.slider_nav', ['what' => 'products'])
+        </div>
+        <div class="product-row" data-strip role="region" aria-label="More products row" tabindex="0">
+          @foreach ($productsAfter as $product)
+            {!! renderProductCard($product) !!}
+          @endforeach
+        </div>
+      </section>
+      @endif
     @endif
 
     @if ($mediaBottom)
