@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin\Content;
 
-use App\Actions\HomeMedia\GetCommunitySettings;
 use App\Http\Controllers\Admin\Content\Concerns\ReadsFlashAlerts;
+use App\Support\HomeMediaRenderer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,13 +15,10 @@ final class ShowHomeMediaController
 {
     use ReadsFlashAlerts;
 
-    public function __construct(
-        private readonly GetCommunitySettings $getCommunitySettings,
-    ) {}
-
     public function __invoke(Request $request): View
     {
         $items = array_map(static fn (object $row): array => (array) $row, DB::table('home_media')
+            ->where('placement', '!=', HomeMediaRenderer::COMMUNITY_PLACEMENT)
             ->orderBy('placement')
             ->orderBy('sort_order')
             ->orderBy('id')
@@ -38,7 +35,6 @@ final class ShowHomeMediaController
         return view('admin.content.home-media', $this->alerts($request) + [
             'items'   => $items,
             'editing' => $editing,
-            'community' => $this->getCommunitySettings->handle(),
         ]);
     }
 }

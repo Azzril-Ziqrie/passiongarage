@@ -18,7 +18,7 @@ final class SaveCommunitySettingsController
 
     public function __invoke(SaveCommunitySettingsRequest $request): RedirectResponse
     {
-        $page = redirect(url('admin/dashboard-home-media'));
+        $page = redirect(url('admin/dashboard-community'));
 
         try {
             $this->saveSettings->handle(

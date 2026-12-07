@@ -20,6 +20,6 @@ final class ToggleHomeMediaController
 
     public function __invoke(HomeMediaItemIdRequest $request): RedirectResponse
     {
-        return $this->backWith($this->action->handle('home_media', $request->payload()->id), 'admin/dashboard-home-media');
+        return $this->backWith($this->action->handle('home_media', $request->payload()->id), $request->input('from') === 'community' ? 'admin/dashboard-community' : 'admin/dashboard-home-media');
     }
 }

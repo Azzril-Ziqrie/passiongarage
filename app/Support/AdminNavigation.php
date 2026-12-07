@@ -53,6 +53,7 @@ final readonly class AdminNavigation
                 [$a('dashboard-announcement'), 'i-tag', 'Announcement bar', null],
                 [$a('dashboard-site-lock'), 'i-key', 'Site lock', null],
                 [$a('dashboard-home-media'), 'i-grid', 'Homepage media', null],
+                [$a('dashboard-community'), 'i-image', 'You and PassionGarage', null],
                 [$a('lookbook'), 'i-book', 'Lookbook', null],
                 [$a('dashboard-links'), 'i-grid', 'Links page', null],
                 [$a('dashboard-blogs'), 'i-doc', 'Blogs', null],

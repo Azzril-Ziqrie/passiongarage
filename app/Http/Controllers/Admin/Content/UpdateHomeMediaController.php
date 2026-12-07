@@ -20,6 +20,6 @@ final class UpdateHomeMediaController
 
     public function __invoke(SaveHomeMediaRequest $request): RedirectResponse
     {
-        return $this->backWith($this->action->handle($request->payload()), 'admin/dashboard-home-media');
+        return $this->backWith($this->action->handle($request->payload()), $request->input('from') === 'community' ? 'admin/dashboard-community' : 'admin/dashboard-home-media');
     }
 }

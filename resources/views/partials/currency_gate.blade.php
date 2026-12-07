@@ -11,7 +11,7 @@
     </div>
 
     <h2 class="cg-title" id="cgTitle">{{ $suggest ? 'Shopping from '.$suggest['country'].'?' : 'Choose your currency' }}</h2>
-    <p class="cg-sub">Choose how prices are shown. You’re charged in USD at checkout.</p>
+    <p class="cg-sub">Prices shown are estimates. QRIS and bank transfer are charged in IDR, PayPal in USD.</p>
 
     <div class="cg-tiles">
       @if ($suggest)
