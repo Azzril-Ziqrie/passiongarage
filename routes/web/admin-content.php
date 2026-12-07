@@ -62,6 +62,9 @@ Route::prefix('admin')->name('admin.content.')->group(function (): void {
         Route::get('/dashboard-free-shipping', Content\ShowFreeShippingController::class)->name('free-shipping');
         Route::post('/dashboard-free-shipping', Content\SaveFreeShippingController::class)->name('free-shipping.save');
 
+        Route::get('/dashboard-links', Content\ShowLinkPageController::class)->name('links');
+        Route::post('/dashboard-links', Content\SaveLinkPageController::class)->name('links.save');
+
         // Analytics & email campaign
         Route::get('/dashboard-analytics', Content\ShowAnalyticsController::class)->name('analytics');
         Route::get('/campaign-email', Content\ShowCampaignEmailController::class)->name('campaign');

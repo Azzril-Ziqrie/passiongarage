@@ -35,6 +35,7 @@ Thumbs.db
 /public/assets/images/lookbook/lookbook_*
 /public/uploads/blogs/blog_*
 /public/uploads/payment-proofs/proof-*
+/public/uploads/links/links_*
 
 # Gambar placeholder produk dummy (lokal)
 /public/assets/images/products/dummy-*

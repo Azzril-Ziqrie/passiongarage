@@ -23,6 +23,9 @@ Route::storefront('/blogs', Storefront\BlogsController::class)->name('blogs');
 Route::get('/{old}', Storefront\BlogsRedirectController::class)->where('old', '(?i)(research|blog)(\.php)?');
 Route::storefront('/lookbook', Storefront\LookbookController::class)->name('lookbook');
 
+// Halaman link untuk bio media sosial (di luar site gate).
+Route::get('/links', Storefront\LinksController::class)->name('links');
+
 // SEO/GEO: file dinamis yang disajikan dengan nama statis (dulu robots.php, sitemap.php, llms.php).
 Route::get('/robots.txt', Storefront\RobotsController::class)->name('robots');
 Route::get('/sitemap.xml', Storefront\SitemapController::class)->name('sitemap');
