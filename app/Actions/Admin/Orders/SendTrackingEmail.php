@@ -28,7 +28,8 @@ final readonly class SendTrackingEmail
         $adminPassword = (string) config('passion.admin_smtp_password', '');
 
         $mail = $this->mailService->createMailer(password: $adminPassword !== '' ? $adminPassword : null);
-        $mail->setFrom(BuildShippingEmail::STORE_EMAIL, BuildShippingEmail::STORE_NAME);
+        // Pengirim harus akun SMTP yang login; balasan pembeli tetap ke email toko.
+        $mail->setFrom((string) $this->mailService->smtpConfig()['from_email'], BuildShippingEmail::STORE_NAME);
         $mail->addAddress((string) $order['email'], (string) ($order['full_name'] ?? 'Customer'));
         $mail->addReplyTo(BuildShippingEmail::STORE_EMAIL, BuildShippingEmail::STORE_NAME);
         $mail->isHTML(true);
