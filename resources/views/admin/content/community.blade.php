@@ -1,7 +1,7 @@
 {{-- /admin/dashboard-community — foto "you and passiongarage". Disimpan di home_media (placement community). --}}
 @extends('layouts.admin', ['admin' => [
-    'title' => 'You and PassionGarage',
-    'label' => 'Community photos',
+    'title' => 'Community',
+    'label' => 'Community',
 ]])
 
 @section('styles')
@@ -13,7 +13,7 @@
     <section class="hero">
       <div class="hero-left">
         <div class="eyebrow">{{ \App\Support\Brand::NAME }} Admin</div>
-        <h1 class="headline">You and PassionGarage</h1>
+        <h1 class="headline">Community</h1>
         <p class="subcopy">Photos of your community, shown on the homepage between the products.</p>
       </div>
       <div class="hero-right">
@@ -28,6 +28,27 @@
 
     @if ($message)<div class="alert success">{{ $message }}</div>@endif
     @if ($error)<div class="alert error">{{ $error }}</div>@endif
+
+    <section class="section">
+      <div class="section-head"><span>Title and position</span></div>
+      <div class="section-body">
+        <form method="POST" action="{{ url('admin/dashboard-home-media/community') }}">
+          @csrf
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="community_title">Section title</label>
+              <input type="text" name="community_title" id="community_title" class="form-input" maxlength="{{ \App\Support\CommunityRules::TITLE_MAX }}" value="{{ $community['title'] }}" placeholder="Leave empty to hide the title">
+            </div>
+            <div class="form-group">
+              <label for="products_before">Products above the section</label>
+              <input type="number" name="products_before" id="products_before" class="form-input" min="0" max="{{ \App\Support\CommunityRules::PRODUCTS_BEFORE_MAX }}" value="{{ $community['products_before'] }}" required>
+              <p class="form-help">The remaining products are shown below the section.</p>
+            </div>
+          </div>
+          <div class="hero-actions"><button type="submit" class="btn">Save title</button></div>
+        </form>
+      </div>
+    </section>
 
     <section class="section" id="form-section">
       <div class="section-head">
@@ -113,25 +134,5 @@
       </div>
     </section>
 
-    <section class="section">
-      <div class="section-head"><span>Section settings</span></div>
-      <div class="section-body">
-        <form method="POST" action="{{ url('admin/dashboard-home-media/community') }}">
-          @csrf
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="community_title">Section title</label>
-              <input type="text" name="community_title" id="community_title" class="form-input" maxlength="{{ \App\Support\CommunityRules::TITLE_MAX }}" value="{{ $community['title'] }}" placeholder="Leave empty to hide the title">
-            </div>
-            <div class="form-group">
-              <label for="products_before">Products above the section</label>
-              <input type="number" name="products_before" id="products_before" class="form-input" min="0" max="{{ \App\Support\CommunityRules::PRODUCTS_BEFORE_MAX }}" value="{{ $community['products_before'] }}" required>
-              <p class="form-help">The remaining products are shown below the section.</p>
-            </div>
-          </div>
-          <div class="hero-actions"><button type="submit" class="btn">Save section</button></div>
-        </form>
-      </div>
-    </section>
   </main>
 @endsection
