@@ -164,7 +164,7 @@
 <body>
   {{-- tanpa atribut poster: poster per ukuran layar tampil lewat background CSS .bg --}}
   <video class="bg" autoplay muted loop playsinline preload="auto" aria-hidden="true"
-         data-src="{{ asset('assets/video/hero.mp4') }}" data-src-mobile="{{ asset('assets/video/hero-mobile.mp4') }}"></video>
+         data-src="{{ siteAsset('assets/video/hero.mp4') }}" data-src-mobile="{{ siteAsset('assets/video/hero-mobile.mp4') }}"></video>
   <script>
   (function () {
     var v = document.currentScript.previousElementSibling;

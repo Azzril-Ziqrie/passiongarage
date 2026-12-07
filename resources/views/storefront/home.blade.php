@@ -46,7 +46,7 @@
       <div class="hero-slides">
         {{-- slide video (sama dengan latar site lock); src dipilih JS: vertikal di HP, landscape di desktop --}}
         <video class="hero-slide hero-slide--video" muted playsinline preload="metadata" aria-hidden="true"
-               data-src="{{ asset(BuildHomePage::HERO_VIDEO) }}" data-src-mobile="{{ asset(BuildHomePage::HERO_VIDEO_MOBILE) }}"></video>
+               data-src="{{ siteAsset(BuildHomePage::HERO_VIDEO) }}" data-src-mobile="{{ siteAsset(BuildHomePage::HERO_VIDEO_MOBILE) }}"></video>
         @for ($i = 1; $i <= BuildHomePage::HERO_SLIDES; $i++)
         <img class="hero-slide"
              src="{{ asset('assets/images/hero/banner-' . $i . '.jpg') }}"
