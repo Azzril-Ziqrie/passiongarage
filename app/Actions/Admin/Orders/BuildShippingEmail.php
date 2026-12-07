@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Actions\Admin\Orders;
 
+use App\Support\Brand;
+
 /**
  * Isi email resi/pengiriman (dulu buildShippingEmailTemplate() & AltBody di admin/send-resi.php).
  * Dipakai untuk preview di halaman maupun email yang dikirim.
@@ -60,7 +62,7 @@ final readonly class BuildShippingEmail
             <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:640px;background:#ffffff;border:1px solid #d8d5ce;">
                <tr>
                  <td style="padding:24px 24px 18px;border-bottom:1px solid #d8d5ce;text-align:center;">
-                   <div style="font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#888;margin-bottom:10px;">' . $storeName . '</div>
+                   <img src="' . self::STORE_URL . '/' . Brand::LOGO . '" alt="' . $storeName . '" height="40" style="display:inline-block;height:40px;width:auto;border:0;margin-bottom:14px;">
                    <div style="font-size:26px;line-height:1.1;font-weight:400;text-transform:uppercase;color:#111;letter-spacing:-0.5px;">Shipping Update</div>
                  </td>
                </tr>
