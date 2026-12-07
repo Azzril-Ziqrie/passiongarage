@@ -19,6 +19,7 @@ final readonly class ValidateCheckoutStock
      */
     public function handle(array $cartItems): void
     {
+        $requested = [];
         foreach ($cartItems as $item) {
             $productSizeId = (int) ($item['product_size_id'] ?? 0);
             $quantity = (int) ($item['quantity'] ?? 0);
@@ -29,7 +30,8 @@ final readonly class ValidateCheckoutStock
             if (!$row) {
                 throw new RuntimeException('Selected size no longer available for ' . $item['name'] . '.');
             }
-            if ((int) $row['stock'] < $quantity) {
+            $requested[$productSizeId] = ($requested[$productSizeId] ?? 0) + $quantity;
+            if ((int) $row['stock'] < $requested[$productSizeId]) {
                 throw new RuntimeException('Stock not enough for ' . $item['name'] . '.');
             }
         }

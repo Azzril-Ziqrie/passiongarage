@@ -127,6 +127,7 @@
 @yield('content')
 
   @include('partials.footer')
+  @if (session('cart_ordered'))<script>try { localStorage.removeItem('ppf_cart'); } catch (e) {}</script>@endif
   <script src="{{ siteAsset('assets/js/mini-cart.js') }}"></script>
   <script src="{{ siteAsset('assets/js/vendor/motion.js') }}"></script>
   <script src="{{ siteAsset('assets/js/site.js') }}"></script>

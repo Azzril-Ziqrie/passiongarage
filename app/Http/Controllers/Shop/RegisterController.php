@@ -31,7 +31,8 @@ final readonly class RegisterController
             }
             $error = $result->error;
         } catch (Throwable $e) {
-            $error = 'Failed to register account: ' . $e->getMessage();
+            report($e);
+            $error = 'Failed to register account. Please try again.';
         }
 
         return view('shop.register', RegisterFormValues::from(

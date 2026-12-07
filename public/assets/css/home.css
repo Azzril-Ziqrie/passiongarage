@@ -133,14 +133,14 @@ body.home .brand-mark img{height:34px}
 /* ── produk di beranda: satu baris, digeser; produk berikutnya mengintip di tepi kanan ── */
 body.home .shelf-head{flex-direction:row;align-items:center}
 body.home .shelf-head--nav{padding-top:0}
-.product-row{display:grid;grid-auto-flow:column;grid-auto-columns:22.6%;gap:14px;margin:0 calc(-1 * var(--gutter));padding:0 var(--gutter);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:var(--gutter);scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.product-row{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:22.6%;gap:32px 14px;margin:0 calc(-1 * var(--gutter));padding:0 var(--gutter);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:var(--gutter);scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .product-row::-webkit-scrollbar{display:none}
 .product-row > *{scroll-snap-align:start;min-width:0}
 .product-row:focus-visible,.product-row > :focus-visible{outline-offset:-2px}
 .product-row.is-scrollable{cursor:grab}
 .product-row.is-dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
 @media(max-width:1100px){.product-row{grid-auto-columns:30%}}
-@media(max-width:700px){.product-row{grid-auto-columns:44%;gap:8px}}
+@media(max-width:700px){.product-row{grid-auto-columns:44%;gap:20px 8px}}
 
 /* ── community: judul + kartu putih (foto kiri, nama & @username kanan), digeser ke kanan ──
    Kartu pertama sejajar judul; kartu berikutnya sengaja mengintip di tepi kanan sebagai petunjuk bisa digeser.
@@ -174,7 +174,8 @@ body.home .category-bar{padding-top:clamp(40px,6vw,80px)}
 body.home .site-footer{margin-top:0;font-size:var(--home-text);line-height:1.6;letter-spacing:.01em}
 body.home .footer-inner{padding-top:clamp(40px,5vw,64px);padding-bottom:clamp(40px,5vw,72px)}
 body.home .footer-brand{display:flex;justify-content:center;padding:clamp(32px,6vw,56px) 0 0}
-body.home .footer-brand img{width:auto;height:clamp(28px,3.2vw,36px)}
+body.home .footer-brand img{width:auto;height:18px}
+@media(min-width:900px){body.home .footer-brand img{height:20px}}
 body.home .footer-group a{padding:2px 0;font-size:inherit}
 body.home .footer-news{gap:8px}
 body.home .footer-news__title{padding:2px 0;font-size:inherit;font-weight:400;letter-spacing:var(--home-label-track);text-transform:uppercase}
@@ -191,11 +192,11 @@ body.home .footer-copy{font-size:inherit;line-height:inherit}
 @media(max-width:600px){.footer-copy,body.home .footer-copy{font-size:min(11px,2.45vw)}}
 @media(min-width:900px){
   body.home .footer-inner{grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--home-gap);align-items:start}
-  body.home .footer-group:first-child{grid-column:1 / 3;grid-row:1}        /* tepi kiri sejajar margin */
-  body.home .footer-group:nth-child(2){grid-column:6 / 8;grid-row:1}
-  body.home .footer-news{grid-column:3 / 5;grid-row:1;max-width:calc(100% - 56px)}
-  body.home .footer-brand{grid-column:4 / 6;grid-row:1;align-self:start;padding:2px 0 0}
-  body.home .footer{grid-column:1 / -1;grid-row:2;padding:clamp(32px,4vw,56px) 0 0;text-align:right}   /* baris sendiri, rata kanan sejajar margin */
+  body.home .footer-group:first-child{grid-column:1 / 3;grid-row:2}        /* tepi kiri sejajar margin */
+  body.home .footer-group:nth-child(2){grid-column:6 / 8;grid-row:2}
+  body.home .footer-news{grid-column:3 / 5;grid-row:2;max-width:calc(100% - 56px)}
+  body.home .footer-brand{grid-column:1 / -1;grid-row:1;justify-self:start;padding:0 0 28px}   /* logo: kiri atas footer */
+  body.home .footer{grid-column:1 / -1;grid-row:3;padding:clamp(32px,4vw,56px) 0 0;text-align:right}   /* baris sendiri, rata kanan sejajar margin */
 }
 @media(max-width:899px){
   body.home .footer-links-row{display:grid;gap:20px}

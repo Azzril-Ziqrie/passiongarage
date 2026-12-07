@@ -53,7 +53,7 @@ button{cursor:pointer;background:none;border:none}
 
 /* ── navbar (markup di navbar.php) ───────────────────────── */
 .navbar{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;height:var(--nav-h);padding:0 var(--gutter);color:var(--ink);background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:0 1px 0 rgba(0,0,0,.06);transition:background-color .3s ease,color .3s ease,box-shadow .3s ease}
-.navbar--overlay:not(.is-solid){color:#fff;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.navbar--overlay:not(.is-solid):not(:has(.nav-mega:hover,.nav-mega:focus-within)){color:#fff;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 .nav-left,.nav-right{display:flex;align-items:center}
 .nav-center{order:-1}
 .nav-left{margin-left:32px}
@@ -61,9 +61,9 @@ button{cursor:pointer;background:none;border:none}
 .brand-mark{display:block;padding:8px;line-height:0;transition:opacity .3s ease}
 .brand-mark img{width:auto;height:26px}
 /* Teks putih di atas foto terang: dibantu bayangan halus + sedikit lebih tebal (scrim ada di .hero-slider::before). */
-.navbar--overlay:not(.is-solid) .menu-icon-wrap::before,.navbar--overlay:not(.is-solid) .nav-btn,.navbar--overlay:not(.is-solid) .search-form input{font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.45)}
-.navbar--overlay:not(.is-solid) .brand-mark{opacity:0;pointer-events:none}
-.navbar--overlay:not(.is-solid) .brand-mark img{filter:invert(1)}
+.navbar--overlay:not(.is-solid):not(:has(.nav-mega:hover,.nav-mega:focus-within)) .menu-icon-wrap::before,.navbar--overlay:not(.is-solid):not(:has(.nav-mega:hover,.nav-mega:focus-within)) .nav-btn,.navbar--overlay:not(.is-solid):not(:has(.nav-mega:hover,.nav-mega:focus-within)) .search-form input{font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.navbar--overlay:not(.is-solid):not(:has(.nav-mega:hover,.nav-mega:focus-within)) .brand-mark{opacity:0;pointer-events:none}
+.navbar--overlay:not(.is-solid):not(:has(.nav-mega:hover,.nav-mega:focus-within)) .brand-mark img{filter:invert(1)}
 .menu-icon-wrap{display:flex;align-items:center;color:inherit}
 .menu-icon-wrap span{display:none}
 .menu-icon-wrap::before{content:'Menu';font-size:11px;font-weight:500;letter-spacing:.01em}
@@ -83,8 +83,8 @@ button{cursor:pointer;background:none;border:none}
   .nav-center{position:absolute;left:50%;top:0;bottom:0;display:flex;align-items:center;transform:translateX(-50%);order:0}
   .nav-right .search-form,.nav-right #openAccountBtn,.nav-right .nav-about{display:none}
   /* Logo selalu terlihat di mobile (di desktop disembunyikan karena logo besar hero ada di sebelahnya). */
-  .navbar--overlay:not(.is-solid) .brand-mark{opacity:1;pointer-events:auto}
-  .navbar--overlay:not(.is-solid) .brand-mark img{filter:invert(1) drop-shadow(0 1px 6px rgba(0,0,0,.45))}
+  .navbar--overlay:not(.is-solid):not(:has(.nav-mega:hover,.nav-mega:focus-within)) .brand-mark{opacity:1;pointer-events:auto}
+  .navbar--overlay:not(.is-solid):not(:has(.nav-mega:hover,.nav-mega:focus-within)) .brand-mark img{filter:invert(1) drop-shadow(0 1px 6px rgba(0,0,0,.45))}
   .brand-mark img{height:28px}
   /* Teks 11px terlalu kecil di layar sentuh: perbesar, dan beri area sentuh ≥44px tanpa menggeser tata letak. */
   .menu-icon-wrap::before,.nav-btn{font-size:13px}
@@ -93,31 +93,59 @@ button{cursor:pointer;background:none;border:none}
   .nav-right{margin-right:-14px}
 }
 
+/* di bawah desktop: ikon saja — menu + cari di kiri, logo di tengah, akun + keranjang di kanan */
+.nav-ico,.nav-icon-btn{display:none}
+@media(max-width:899px){
+  :root{--nav-h:48px}
+  .navbar,body.home .navbar{padding:0 8px}
+  .navbar .nav-left,.navbar .nav-right{margin-left:0;margin-right:0;gap:0}
+  .navbar .nav-right{margin-left:auto}
+  .navbar .nav-center{position:absolute;left:50%;top:0;bottom:0;display:flex;align-items:center;transform:translateX(-50%);order:0}
+  body .navbar .brand-mark img{height:19px}
+  .navbar .nav-ico{display:block;width:18px;height:18px}
+  body header.navbar .menu-icon-wrap::before{content:none}
+  .navbar .menu-icon-wrap,.navbar .nav-icon-btn,.navbar .nav-right #openAccountBtn,.navbar .nav-right #openCartBtn{display:flex;align-items:center;justify-content:center;position:relative;width:40px;height:44px;min-height:44px;margin:0;padding:0;color:inherit}
+  .navbar .nav-right .search-form,.navbar .nav-right .nav-about,.navbar .nav-text{display:none}
+  .navbar #navCartCount{position:absolute;top:8px;right:4px;font-size:9px;font-weight:700;line-height:1}
+  .navbar #navCartCount::before,.navbar #navCartCount::after{content:none}
+  .navbar #navCartCount[data-count="0"]{display:none}
+}
+
 /* desktop: link kategori di kiri, logo di tengah, mata uang · Account · Search · Cart di kanan */
 .nav-links,.nav-right .nav-currency{display:none}
 @media(min-width:900px){
-  .navbar{--nav-gap:clamp(18px,2vw,30px)}
+  :root{--nav-h:46px}
+  .navbar{--nav-gap:clamp(16px,1.8vw,26px)}
+  body .navbar .brand-mark img{height:19px}
   .navbar,body.home .navbar{padding:0 clamp(24px,3vw,44px)}
   .navbar .menu-icon-wrap,.nav-right .nav-about{display:none}
   .navbar .nav-left{margin-left:0;align-self:stretch}
   .nav-links{display:flex;align-self:stretch;gap:var(--nav-gap)}
   .nav-links>a,.nav-drop{display:flex;align-items:center}
   .navbar .nav-center{position:absolute;left:50%;top:0;bottom:0;display:flex;align-items:center;transform:translateX(-50%);order:0}
-  .navbar--overlay:not(.is-solid) .brand-mark{opacity:1;pointer-events:auto}
+  .navbar--overlay:not(.is-solid):not(:has(.nav-mega:hover,.nav-mega:focus-within)) .brand-mark{opacity:1;pointer-events:auto}
   .nav-right{gap:var(--nav-gap)}
   .nav-right .nav-currency{display:flex;align-items:center;gap:7px;font-weight:700}
-  .nav-currency img{width:18px;height:12px;object-fit:cover}
-  .navbar .nav-btn,.navbar .search-form input{font-size:11px;text-transform:uppercase;white-space:nowrap}
+  .nav-currency img{width:16px;height:11px;object-fit:cover}
+  .navbar .nav-btn,.navbar .search-form input{font-size:8px;text-transform:uppercase;white-space:nowrap}
   .navbar .search-form input{width:52px}
   .navbar .search-form input:focus{width:130px}
   .navbar a.nav-btn:hover,.navbar button.nav-btn:hover{opacity:.6}
-  /* dropdown section: menempel di dasar navbar (tanpa celah, jadi hover tidak putus); focus-within untuk keyboard */
-  .nav-drop{position:relative}
-  .nav-drop__menu{position:absolute;top:100%;left:-16px;display:flex;flex-direction:column;min-width:160px;padding:8px 0;background:#fff;color:var(--ink);box-shadow:0 8px 20px rgba(0,0,0,.08);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s}
-  .nav-drop__menu .nav-btn{padding:7px 16px;text-shadow:none}
-  .nav-drop__menu .nav-drop__item--0{font-weight:700}
-  .nav-drop__menu .nav-drop__item--1{padding-left:28px;color:var(--ink-2)}
-  .nav-drop:hover .nav-drop__menu,.nav-drop:focus-within .nav-drop__menu{opacity:1;visibility:visible}
+  /* mega menu section: panel selebar navbar, satu kolom per sub kategori, menempel di dasar navbar (hover tidak putus);
+     .nav-drop sengaja tidak relative supaya panel mengacu ke navbar. focus-within untuk keyboard. */
+  .nav-links>a,.nav-drop>a{position:relative;align-self:stretch;display:flex;align-items:center}
+  .nav-drop{align-self:stretch}
+  .nav-links>a::after,.nav-drop>a::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transition:transform .25s cubic-bezier(.215,.61,.355,1)}
+  .nav-links>a:hover::after,.nav-drop:hover>a::after,.nav-drop:focus-within>a::after{transform:scaleX(1)}
+  .navbar .nav-links>a:hover,.navbar .nav-drop>a:hover{opacity:1}
+  .navbar:has(.nav-mega:hover,.nav-mega:focus-within){background:#fff;color:var(--ink)}
+  .nav-mega__panel{position:absolute;top:100%;left:0;right:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));row-gap:24px;max-height:calc(100vh - var(--nav-h) - 48px);overflow-y:auto;padding:30px clamp(24px,3vw,44px);background:#fff;color:var(--ink);border-top:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.08);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s}
+  .nav-mega__col{display:flex;flex-direction:column;align-items:flex-start;gap:9px;opacity:0;transform:translateY(-5px);transition:opacity .35s cubic-bezier(.215,.61,.355,1),transform .15s cubic-bezier(.215,.61,.355,1)}
+  .navbar .nav-mega__col .nav-btn{color:var(--ink-2);text-shadow:none;font-weight:500}
+  .navbar .nav-mega__col .nav-mega__head{color:var(--ink);font-weight:700;margin-bottom:11px}
+  .navbar .nav-mega__col .nav-btn:hover{color:var(--ink);opacity:1}
+  .nav-mega:hover .nav-mega__panel,.nav-mega:focus-within .nav-mega__panel{opacity:1;visibility:visible}
+  .nav-mega:hover .nav-mega__col,.nav-mega:focus-within .nav-mega__col{opacity:1;transform:none}
 }
 
 /* ── overlay + panels (menu, cart) ───────────────────────── */
@@ -157,7 +185,7 @@ button{cursor:pointer;background:none;border:none}
 .menu-search input::placeholder{color:var(--mute)}
 .menu-search button{font-size:inherit;padding-left:10px}
 .menu-nav{display:flex;flex-direction:column}
-.menu-nav a,.dropdown-toggle,#openAccountBtnMobile{display:flex;align-items:center;min-height:32px;font-size:inherit;font-weight:400;letter-spacing:inherit;line-height:1.4;text-align:left;transition:opacity .15s}
+.menu-nav a,.dropdown-toggle{display:flex;align-items:center;min-height:32px;font-size:inherit;font-weight:400;letter-spacing:inherit;line-height:1.4;text-align:left;transition:opacity .15s}
 @media(hover:hover){.menu-nav a:hover,.dropdown-toggle:hover{opacity:.5}}
 .menu-nav a:active,.dropdown-toggle:active{opacity:.5}
 .dropdown-toggle{justify-content:space-between;width:100%}
@@ -166,12 +194,10 @@ button{cursor:pointer;background:none;border:none}
 .dropdown-menu{display:none;flex-direction:column;padding:0 0 8px 12px}
 .dropdown.open .dropdown-menu{display:flex}
 .dropdown-menu a{color:var(--ink-2)}
-#openAccountBtnMobile{display:none}
-@media(max-width:600px){#openAccountBtnMobile{display:flex}}
 /* mobile: teks naik 1px seperti halaman depan; target sentuh tetap 44px */
 @media(max-width:700px){
   .menu-panel{--menu-text:13px}
-  .menu-nav a,.dropdown-toggle,#openAccountBtnMobile{min-height:44px}
+  .menu-nav a,.dropdown-toggle{min-height:44px}
 }
 /* iOS memperbesar layar bila input < 16px saat difokus */
 @media(pointer:coarse){.menu-search input{font-size:16px}}
@@ -422,3 +448,8 @@ button{cursor:pointer;background:none;border:none}
   :root{--line:#b5b5b5;--line-strong:#767676;--mute:#595959;--ink-2:#333}
   .navbar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* copyright + credit: tengah, paling bawah, kecil (selector sengaja lebih kuat dari home.css) */
+body footer.site-footer .footer{text-align:center;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+body footer.site-footer .footer-copy{font-size:min(9px,2.3vw)}
+body.home footer.site-footer .footer-inner{padding-bottom:0}

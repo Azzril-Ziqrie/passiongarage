@@ -53,6 +53,11 @@
     var closeBtn = $('closeMenu');
     if (closeBtn) closeBtn.focus({ preventScroll: true });
   });
+  on('openSearchMobile', 'click', function () {
+    open('menuPanel');
+    var input = document.querySelector('#menuPanel .menu-search input[name="search"]');
+    if (input) input.focus({ preventScroll: true });
+  });
   on('closeMenu', 'click', function () {
     close('menuPanel');
     var toggle = $('menuToggle');
@@ -61,7 +66,6 @@
   on('openCartBtn', 'click', function () { open('cartPanel'); });
   on('closeCart', 'click', function () { close('cartPanel'); });
   on('openAccountBtn', 'click', function () { open('accountPopup'); });
-  on('openAccountBtnMobile', 'click', function () { open('accountPopup'); });
   on('closeAccountBtn', 'click', function () { close('accountPopup'); });
   on('accountBackdrop', 'click', function () { close('accountPopup'); });
   on('overlay', 'click', closeAll);

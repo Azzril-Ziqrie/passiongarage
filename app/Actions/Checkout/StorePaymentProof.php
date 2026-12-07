@@ -42,7 +42,7 @@ final readonly class StorePaymentProof
         if (!is_dir($directory)) {
             mkdir($directory, 0775, true);
         }
-        $filename = 'proof-' . $order['order_number'] . '-' . time() . '.' . self::ALLOWED_MIME[$mime];
+        $filename = 'proof-' . $order['order_number'] . '-' . bin2hex(random_bytes(16)) . '.' . self::ALLOWED_MIME[$mime];
         $relativePath = self::DIRECTORY . '/' . $filename;
 
         try {
@@ -66,14 +66,18 @@ final readonly class StorePaymentProof
             });
 
             $updated = Order::query()->whereKey($order['id'])->first()?->getAttributes() ?? $order;
-            $emailSent = $this->mail->sendInvoiceEmail($updated);
+            // Upload ulang boleh, tapi email invoice cukup sekali (cegah dipakai membanjiri inbox).
+            $emailSent = ($order['payment_status'] ?? '') === 'waiting_verification'
+                || $this->mail->sendInvoiceEmail($updated);
 
             return PaymentStepResult::redirect(
                 url('/') . '?payment_uploaded=1&invoice_email=' . ($emailSent ? 'sent' : 'failed')
                 . '&order=' . urlencode((string) $order['order_number'])
             );
         } catch (Throwable $e) {
-            return PaymentStepResult::error('Failed to process payment proof: ' . $e->getMessage());
+            report($e);
+
+            return PaymentStepResult::error('Failed to process payment proof. Please try again.');
         }
     }
 }

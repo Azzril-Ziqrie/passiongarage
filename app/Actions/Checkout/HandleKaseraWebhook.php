@@ -87,8 +87,10 @@ final readonly class HandleKaseraWebhook
                 }
             } elseif ($isExpired) {
                 DB::update(
-                    "UPDATE orders SET payment_status = 'expired', updated_at = NOW() WHERE order_number = ? AND payment_status = 'pending'",
-                    [$orderNumber]
+                    "UPDATE orders SET payment_status = 'expired', updated_at = NOW() WHERE order_number = ? AND payment_status = 'pending'
+                     AND (? = '' OR kasera_payment_request_id = ?)",
+                    // Transaksi lama yang kedaluwarsa tidak boleh mematikan transaksi yang lebih baru.
+                    [$orderNumber, (string) ($data['id'] ?? ''), (string) ($data['id'] ?? '')]
                 );
             }
 

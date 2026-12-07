@@ -8,6 +8,7 @@ use App\Actions\Analytics\TrackAnalyticsEvent;
 use App\Actions\Shop\Results\JsonResult;
 use App\Http\Payloads\Shop\AddToCartPayload;
 use App\Services\CurrencyService;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
@@ -88,6 +89,11 @@ final readonly class AddToCart
                 'message'    => 'Product added to cart.',
                 'cart_count' => $cartCount,
             ]);
+        } catch (QueryException $e) {
+            // QueryException juga turunan RuntimeException: jangan tampilkan SQL ke pembeli.
+            report($e);
+
+            return new JsonResult(500, ['success' => false, 'message' => 'Could not add to cart. Please try again.']);
         } catch (Throwable $e) {
             return new JsonResult(422, ['success' => false, 'message' => $e->getMessage()]);
         }

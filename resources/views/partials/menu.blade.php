@@ -10,21 +10,26 @@
       <button type="submit" aria-label="Search">&#8594;</button>
     </form>
 
+    {{-- sama dengan navbar desktop: Shop all + section (PGMerch, Vintage) --}}
     <nav class="menu-nav">
-      <div class="dropdown">
-        <button class="dropdown-toggle" aria-expanded="false">Shop</button>
-        <div class="dropdown-menu">
-          <a href="{{ url('shop') }}">All</a>
-          @foreach ($ctx['categories'] as $cat)
-            <a href="{{ $ctx['categoryBase'] }}?category={{ urlencode((string) $cat['slug']) }}" style="padding-left:{{ $cat['depth'] * 16 }}px">{{ sentenceCase((string) $cat['name']) }}</a>
-          @endforeach
-        </div>
-      </div>
-      <a href="{{ url('lookbook') }}">Lookbook</a>
-      <a href="{{ url('blogs') }}">Blogs</a>
-      <a href="{{ url('about') }}">About</a>
-      <a href="{{ url('/?choose_currency=1') }}">Currency ({{ ddDisplayCurrency() }})</a>
-      <button id="openAccountBtnMobile">Account</button>
+      <a href="{{ url('shop') }}">Shop all</a>
+      @foreach ($ctx['categories'] as $section)
+        @continue(!in_array($section['slug'], \App\Support\CategoryTree::NAV_SECTIONS, true))
+        @php $below = \App\Support\CategoryTree::descendants($ctx['categories'], (int) $section['id']); @endphp
+        @if ($below)
+          <div class="dropdown">
+            <button type="button" class="dropdown-toggle" aria-expanded="false">{{ $section['name'] }}</button>
+            <div class="dropdown-menu">
+              <a href="{{ $ctx['categoryBase'] }}?category={{ urlencode((string) $section['slug']) }}">Shop all</a>
+              @foreach ($below as $cat)
+                <a href="{{ $ctx['categoryBase'] }}?category={{ urlencode((string) $cat['slug']) }}" style="padding-left:{{ $cat['depth'] * 16 }}px">{{ sentenceCase((string) $cat['name']) }}</a>
+              @endforeach
+            </div>
+          </div>
+        @else
+          <a href="{{ $ctx['categoryBase'] }}?category={{ urlencode((string) $section['slug']) }}">{{ $section['name'] }}</a>
+        @endif
+      @endforeach
     </nav>
   </div>
 </aside>

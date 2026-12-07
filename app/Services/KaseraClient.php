@@ -324,6 +324,10 @@ final class KaseraClient
         $payload = $this->buildPayload($order, $paymentMethod);
 
         $idempotencyKey = 'order-'.$order['order_number'].($paymentMethod ? '-'.$paymentMethod : '');
+        // Coba lagi setelah kedaluwarsa harus membuat transaksi baru, bukan mengulang yang lama.
+        if (($order['payment_status'] ?? '') === 'expired') {
+            $idempotencyKey .= '-r'.time();
+        }
         $response = $this->createTransaction($payload, $idempotencyKey);
 
         $paymentData = $paymentMethod ? json_encode([
@@ -339,6 +343,7 @@ final class KaseraClient
                  kasera_payment_method     = ?,
                  kasera_payment_data       = ?,
                  payment_provider          = ?,
+                 payment_status            = CASE WHEN payment_status = \'expired\' THEN \'pending\' ELSE payment_status END,
                  updated_at                = NOW()
              WHERE id = ?',
             [

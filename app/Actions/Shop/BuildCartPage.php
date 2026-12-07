@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Actions\Shop;
 
-use App\Services\CurrencyService;
+use App\Actions\FreeShipping\GetFreeShippingSettings;
+use App\Support\FreeShippingRules;
+use App\Support\Pricing;
 use App\Support\Variants;
 use Illuminate\Support\Facades\DB;
 
@@ -15,11 +17,12 @@ use Illuminate\Support\Facades\DB;
 final readonly class BuildCartPage
 {
     public function __construct(
-        private CurrencyService $currency,
+        private Pricing $pricing,
+        private GetFreeShippingSettings $getFreeShippingSettings,
     ) {}
 
     /**
-     * @return array{cartItems: array<int, array<string, mixed>>, cartTotal: float, cartCount: int}
+     * @return array{cartItems: array<int, array<string, mixed>>, cartTotal: float, cartCount: int, freeShippingNote: string}
      */
     public function handle(int $userId): array
     {
@@ -31,9 +34,10 @@ final readonly class BuildCartPage
         $cartItems = [];
         $cartTotal = 0.0;
         $cartCount = 0;
+        $freeShippingNote = FreeShippingRules::summary($this->getFreeShippingSettings->handle());
 
         if ($cartId === null) {
-            return compact('cartItems', 'cartTotal', 'cartCount');
+            return compact('cartItems', 'cartTotal', 'cartCount', 'freeShippingNote');
         }
 
         $rows = DB::table('cart_items as ci')
@@ -46,6 +50,7 @@ final readonly class BuildCartPage
             ->get([
                 'ci.id', 'ci.quantity', 'ci.price', 'p.price_idr', 'p.price_usd',
                 'p.name', 'p.slug', 'p.thumbnail',
+                'p.discount_percent', 'p.discount_start_at', 'p.discount_end_at', 'p.is_discount_active',
                 DB::raw(Variants::sizeLabelSql() . ' AS size_name'),
                 DB::raw("COALESCE(cat.name, 'Fashion') AS category_name"),
                 DB::raw("COALESCE(cat.slug, 'fashion') AS category_slug"),
@@ -53,12 +58,12 @@ final readonly class BuildCartPage
 
         foreach ($rows as $row) {
             $item = (array) $row;
-            $item['price'] = $this->currency->productBasePrice($item);
+            $item['price'] = $this->pricing->finalPrice($item);
             $cartCount += (int) $item['quantity'];
             $cartTotal += (float) $item['price'] * (int) $item['quantity'];
             $cartItems[] = $item;
         }
 
-        return compact('cartItems', 'cartTotal', 'cartCount');
+        return compact('cartItems', 'cartTotal', 'cartCount', 'freeShippingNote');
     }
 }

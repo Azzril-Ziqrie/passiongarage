@@ -6,11 +6,13 @@ namespace App\Services;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Ongkir: RajaOngkir/Komerce (domestik & destinasi) + tarif flat internasional.
+ * Ongkir: RajaOngkir/Komerce (domestik & internasional).
  * (dulu config/rajaongkir.php, config/intl_shipping.php, dan LOGIKA endpoint config/calculate-*.php & config/get-*.php)
  *
  * Endpoint AJAX checkout memanggil method *Response() di bawah. Setiap method mengembalikan
@@ -21,12 +23,6 @@ use Throwable;
  */
 final readonly class ShippingService
 {
-    /** Ongkir internasional flat, dalam USD. Ubah angka ini untuk mengganti tarif. (dulu INTL_FLAT_SHIPPING_USD) */
-    public const INTL_FLAT_SHIPPING_USD = 25.00;
-
-    /** Label layanan yang tampil di checkout dan tersimpan di order. (dulu INTL_SHIPPING_SERVICE) */
-    public const INTL_SHIPPING_SERVICE = 'Shipping';
-
     public const BASE_CURRENCY = 'IDR';
 
     private const PRICE_SORTS = ['lowest', 'highest'];
@@ -36,6 +32,23 @@ final readonly class ShippingService
     private const MAX_INTL_LIMIT = 50;
 
     private const TIMEOUT_SECONDS = 30;
+
+    /* Hemat kuota RajaOngkir: jawaban sukses disimpan dan dipakai ulang. */
+    private const COST_FRESH_HOURS = 24;
+
+    private const DESTINATION_FRESH_HOURS = 720;
+
+    /** Cadangan kalau API gagal / kuota habis: jawaban lama masih boleh dipakai sampai umur ini. */
+    private const STALE_DAYS = 7;
+
+    /** Nama negara versi RajaOngkir yang berbeda dari daftar toko. */
+    private const RAJAONGKIR_COUNTRY_NAMES = [
+        'US' => 'United States of America',
+        'GB' => 'Great Britain (Inggris)',
+        'KR' => 'Korea (rep)',
+        'BN' => 'Brunei Darussalam',
+        'HK' => 'Hongkong',
+    ];
 
     public function __construct(
         private CurrencyService $currency,
@@ -53,12 +66,12 @@ final readonly class ShippingService
         return (array) config('passion.rajaongkir');
     }
 
-    /* ── Internasional (flat, tanpa API) ─────────────────────────────── */
+    /* ── Internasional (tarif RajaOngkir; daftar negara lokal supaya kode ISO tetap tersimpan) ── */
 
-    /** Kurir internasional (kode => label). Hanya satu, jadi dipilih otomatis di checkout. */
+    /** Kurir yang mendukung ongkir internasional di RajaOngkir (kode => label). */
     public function intlCouriers(): array
     {
-        return ['pos' => 'POS Indonesia'];
+        return ['pos' => 'POS Indonesia', 'jne' => 'JNE', 'tiki' => 'TIKI'];
     }
 
     /** Kode ISO => nama negara (config/intl_countries.php). Indonesia tidak ada: pakai mode Domestic. */
@@ -103,26 +116,78 @@ final readonly class ShippingService
     }
 
     /**
-     * Layanan pengiriman internasional ke satu negara: satu tarif flat. Null kalau negara atau kurir tidak valid.
-     *
-     * Alur ongkir toko menghitung dalam IDR lalu mengonversi ke USD, jadi tarif flat USD dikonversi ke
-     * IDR dengan kurs yang sama — hasilnya kembali tepat INTL_FLAT_SHIPPING_USD di sisi pembeli.
+     * Layanan & tarif (IDR) ke satu negara dari RajaOngkir. Null kalau negara/kurir tidak valid
+     * atau RajaOngkir tidak punya tarifnya. Tidak ada tarif cadangan.
      */
-    public function intlShippingServices(string $countryCode, string $courier): ?array
+    public function intlShippingServices(string $countryCode, string $courier, int $weightGram): ?array
     {
         $courier = strtolower(trim($courier));
-        if (! isset($this->intlCouriers()[$courier]) || ! $this->intlFindCountry($countryCode)) {
+        $country = $this->intlFindCountry($countryCode);
+        if (! isset($this->intlCouriers()[$courier]) || $country === null || $weightGram <= 0) {
             return null;
         }
 
-        return [[
-            'service' => self::INTL_SHIPPING_SERVICE,
-            'code' => $courier,
-            'description' => '',
-            'cost' => $this->currency->convertToIdr(self::INTL_FLAT_SHIPPING_USD),
-            'currency' => self::BASE_CURRENCY,
-            'etd' => null,
-        ]];
+        $destinationId = $this->rajaOngkirCountryId(self::RAJAONGKIR_COUNTRY_NAMES[$country['code']] ?? $country['name']);
+        if ($destinationId === null) {
+            return null;
+        }
+
+        $result = $this->costResponse('international-cost', $destinationId, $courier, $weightGram, 'lowest', true);
+        if ($result['status'] !== 200 || ($result['body']['success'] ?? false) !== true) {
+            return null;
+        }
+
+        $services = [];
+        foreach ($result['body']['services'] as $row) {
+            $currency = strtoupper((string) ($row['raw_row']['currency'] ?? self::BASE_CURRENCY));
+            $cost = match ($currency) {
+                self::BASE_CURRENCY, '' => (float) $row['cost'],
+                'USD' => (float) $this->currency->convertToIdr((float) $row['cost']),
+                default => 0.0,
+            };
+            if ($cost <= 0) {
+                continue;
+            }
+            $services[] = [
+                'service' => (string) $row['service'],
+                'code' => $courier,
+                'description' => (string) ($row['description'] ?? ''),
+                'cost' => $cost,
+                'currency' => self::BASE_CURRENCY,
+                'etd' => $row['etd'],
+            ];
+        }
+
+        // RajaOngkir kadang mengirim baris yang sama dua kali (JNE internasional).
+        $services = array_values(array_unique($services, SORT_REGULAR));
+
+        return $services !== [] ? $services : null;
+    }
+
+    /** RajaOngkir memakai ID negaranya sendiri; dicari lewat nama lalu disimpan di cache. */
+    private function rajaOngkirCountryId(string $name): ?string
+    {
+        $key = 'rajaongkir.country.'.md5($name);
+        $cached = Cache::get($key);
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        $result = $this->destinationsResponse('international-destination', $name, self::MAX_INTL_LIMIT, 0);
+        $rows = $result['body']['raw']['data'] ?? null;
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            if (strcasecmp(trim((string) ($row['country_name'] ?? '')), $name) === 0) {
+                $id = (string) ($row['country_id'] ?? '');
+                if ($id !== '') {
+                    Cache::put($key, $id, now()->addDays(30));
+
+                    return $id;
+                }
+            }
+        }
+        Log::warning("[shipping] RajaOngkir has no destination matching country '{$name}'.");
+
+        return null;
     }
 
     /* ── Respons endpoint (dulu config/*.php) ─────────────────────────── */
@@ -137,7 +202,7 @@ final readonly class ShippingService
         try {
             $countries = $this->intlSearchCountries(trim($search), $limit);
         } catch (Throwable $e) {
-            return ['status' => 502, 'body' => ['success' => false, 'message' => $e->getMessage()]];
+            return $this->exceptionResponse($e);
         }
 
         return ['status' => 200, 'body' => [
@@ -148,8 +213,8 @@ final readonly class ShippingService
         ]];
     }
 
-    /** POST /config/calculate-intl-shipping.php (destination = kode ISO, courier) */
-    public function calculateIntlShippingResponse(string $destination, string $courier): array
+    /** POST /config/calculate-intl-shipping.php (destination = kode ISO, courier, weight) */
+    public function calculateIntlShippingResponse(string $destination, string $courier, int $weight): array
     {
         $destination = trim($destination);
         $courier = trim($courier);
@@ -157,9 +222,9 @@ final readonly class ShippingService
             return ['status' => 422, 'body' => ['success' => false, 'message' => 'Destination and courier are required.']];
         }
         try {
-            $services = $this->intlShippingServices($destination, $courier);
+            $services = $this->intlShippingServices($destination, $courier, $weight > 0 ? $weight : (int) ($this->config()['default_weight_gram'] ?? 1000));
         } catch (Throwable $e) {
-            return ['status' => 502, 'body' => ['success' => false, 'message' => $e->getMessage()]];
+            return $this->exceptionResponse($e);
         }
         if ($services === null) {
             return ['status' => 422, 'body' => ['success' => false, 'message' => 'Shipping to this destination with this courier is not available.']];
@@ -239,6 +304,52 @@ final readonly class ShippingService
 
     private function destinationsResponse(string $endpoint, string $search, int $limit, int $offset): array
     {
+        return $this->remember(
+            [$endpoint, mb_strtolower(trim($search)), $limit, $offset],
+            self::DESTINATION_FRESH_HOURS,
+            fn (): array => $this->fetchDestinations($endpoint, $search, $limit, $offset),
+        );
+    }
+
+    private function costResponse(string $endpoint, string $destination, string $courier, int $weight, string $price, bool $extendedShapes): array
+    {
+        $config = $this->config();
+
+        return $this->remember(
+            [$endpoint, $config['origin_city_id'], $config['intl_origin_id'], trim($destination), strtolower(trim($courier)), $weight, trim($price), $extendedShapes],
+            self::COST_FRESH_HOURS,
+            fn (): array => $this->fetchCost($endpoint, $destination, $courier, $weight, $price, $extendedShapes),
+        );
+    }
+
+    /**
+     * @param list<mixed> $keyParts
+     * @param callable(): array{status: int, body: array<string, mixed>} $fetch
+     */
+    private function remember(array $keyParts, int $freshHours, callable $fetch): array
+    {
+        $key = 'rajaongkir.'.md5((string) json_encode($keyParts));
+        $saved = Cache::get($key);
+        if ($saved !== null && $saved['fresh_until'] > now()->getTimestamp()) {
+            return $saved['result'];
+        }
+
+        $result = $fetch();
+        if ($result['status'] === 200 && ($result['body']['success'] ?? false) === true) {
+            Cache::put(
+                $key,
+                ['result' => $result, 'fresh_until' => now()->addHours($freshHours)->getTimestamp()],
+                now()->addHours($freshHours)->addDays(self::STALE_DAYS),
+            );
+
+            return $result;
+        }
+
+        return $saved['result'] ?? $result;
+    }
+
+    private function fetchDestinations(string $endpoint, string $search, int $limit, int $offset): array
+    {
         try {
             $search = trim($search);
             if ($limit <= 0) {
@@ -262,7 +373,6 @@ final readonly class ShippingService
                 return ['status' => 500, 'body' => [
                     'success' => false,
                     'message' => 'Failed to connect to RajaOngkir.',
-                    'curl_error' => $e->getMessage(),
                 ]];
             }
 
@@ -271,7 +381,6 @@ final readonly class ShippingService
                 return ['status' => 500, 'body' => [
                     'success' => false,
                     'message' => 'Invalid JSON response from RajaOngkir.',
-                    'raw_text' => $response->body(),
                 ]];
             }
 
@@ -287,7 +396,7 @@ final readonly class ShippingService
         }
     }
 
-    private function costResponse(string $endpoint, string $destination, string $courier, int $weight, string $price, bool $extendedShapes): array
+    private function fetchCost(string $endpoint, string $destination, string $courier, int $weight, string $price, bool $extendedShapes): array
     {
         try {
             $config = $this->config();
@@ -316,7 +425,7 @@ final readonly class ShippingService
             }
 
             $requestPayload = [
-                'origin' => (int) $config['origin_city_id'],
+                'origin' => (int) $config[$endpoint === 'international-cost' ? 'intl_origin_id' : 'origin_city_id'],
                 'destination' => $destination,
                 'weight' => $weight,
                 'courier' => $courier,
@@ -333,8 +442,6 @@ final readonly class ShippingService
                 return ['status' => 500, 'body' => [
                     'success' => false,
                     'message' => 'Failed to connect to RajaOngkir.',
-                    'curl_error' => $e->getMessage(),
-                    'request_payload' => $requestPayload,
                 ]];
             }
 
@@ -343,8 +450,6 @@ final readonly class ShippingService
                 return ['status' => 500, 'body' => [
                     'success' => false,
                     'message' => 'Invalid JSON response from RajaOngkir.',
-                    'request_payload' => $requestPayload,
-                    'raw_text' => $response->body(),
                 ]];
             }
 
@@ -353,7 +458,6 @@ final readonly class ShippingService
                 'http_code' => $response->status(),
                 'message' => $data['meta']['message'] ?? ($data['message'] ?? 'Response received'),
                 'base_currency' => self::BASE_CURRENCY,
-                'request_payload' => $requestPayload,
                 'services' => $this->normalizeServices($data, $extendedShapes),
                 'raw' => $data,
             ]];
@@ -365,11 +469,11 @@ final readonly class ShippingService
     /** Sama dengan set_exception_handler endpoint lama. */
     private function exceptionResponse(Throwable $e): array
     {
+        report($e);
+
         return ['status' => 500, 'body' => [
             'success' => false,
-            'message' => $e->getMessage(),
-            'file' => basename($e->getFile()),
-            'line' => $e->getLine(),
+            'message' => 'Shipping service is unavailable. Please try again.',
         ]];
     }
 }

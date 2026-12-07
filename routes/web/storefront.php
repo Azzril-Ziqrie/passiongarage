@@ -29,7 +29,9 @@ Route::get('/sitemap.xml', Storefront\SitemapController::class)->name('sitemap')
 Route::get('/llms.txt', Storefront\LlmsController::class)->name('llms');
 
 // Kotak newsletter di footer (fetch POST; dulu newsletter.php). Metode lain → 405 JSON.
-Route::legacyPost('/newsletter', Storefront\NewsletterController::class)->name('newsletter');
+Route::middleware('throttle:5,1')->group(function (): void {
+    Route::legacyPost('/newsletter', Storefront\NewsletterController::class)->name('newsletter');
+});
 Route::get('/newsletter', Storefront\NewsletterMethodNotAllowedController::class);
 
 Route::get('/unsubscribe', Storefront\UnsubscribeController::class)->name('unsubscribe');

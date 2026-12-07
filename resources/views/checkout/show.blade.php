@@ -1011,10 +1011,6 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
         o.value = code; o.textContent = label;
         courierPicker.appendChild(o);
       });
-      // Internasional hanya punya satu kurir: dipilih otomatis, tanpa field.
-      const isIntl = shippingModeEl.value !== 'domestic';
-      courierPicker.closest('.field').style.display = isIntl ? 'none' : '';
-      if (isIntl) courierPicker.value = Object.keys(map)[0];
     }
 
     function resetShipping() {
@@ -1039,8 +1035,8 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
     }
 
     async function loadDestinations() {
-      if (destSearch.value.trim().length < 2) {
-        destSelect.innerHTML = '<option value="">Type at least 2 characters</option>';
+      if (destSearch.value.trim().length < 3) {
+        destSelect.innerHTML = '<option value="">Type at least 3 characters</option>';
         return;
       }
       const endpoint = shippingModeEl.value === 'domestic'
@@ -1122,9 +1118,12 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
         if (!rows.length) { shippingOptionsEl.textContent = 'No shipping services found.'; return; }
 
         shippingOptionsEl.innerHTML = '';
-        const isFree = freeShippingApplies();
+        // Gratis ongkir hanya untuk layanan termurah (sama dengan PlaceOrder di server).
+        const cheapestIdr = Math.min(...rows.map(r => Number(r.cost || 0)).filter(c => c > 0));
+        const freeEligible = freeShippingApplies();
         rows.forEach((row, idx) => {
           const courierIdr = Number(row.cost || 0);
+          const isFree     = freeEligible && courierIdr <= cheapestIdr;
           const costIdr    = isFree ? 0 : courierIdr;           // gratis ongkir: yang ditagih 0
           const costShown  = convertFromIdr(costIdr);
           const priceHtml  = isFree
@@ -1143,7 +1142,7 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
                 ${etdText}
               </div>
             </div>
-            ${shippingModeEl.value === 'domestic' ? `<div class="shipping-courier-badge">${courier.toUpperCase()}</div>` : ''}`;
+            <div class="shipping-courier-badge">${courier.toUpperCase()}</div>`;
           wrapper.querySelector('input').addEventListener('change', () => {
             courierCodeInput.value     = courier;
             courierServiceInput.value  = service;
@@ -1168,7 +1167,7 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
     /* ── init ───────────────────────────────────────── */
     shippingModeEl.addEventListener('change', updateModeUI);
     let destTimer = null;
-    destSearch.addEventListener('input', () => { clearTimeout(destTimer); destTimer = setTimeout(loadDestinations, 350); });
+    destSearch.addEventListener('input', () => { clearTimeout(destTimer); destTimer = setTimeout(loadDestinations, 700); });
     updateModeUI();
     updateGrandTotal(Number(shippingCostInput.value || 0));
 

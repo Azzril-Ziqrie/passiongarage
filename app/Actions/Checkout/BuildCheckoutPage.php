@@ -90,7 +90,7 @@ final readonly class BuildCheckoutPage
             'message' => '',
             'internationalShippingEnabled' => PlaceOrder::INTERNATIONAL_SHIPPING_ENABLED,
             'domesticCouriers' => self::DOMESTIC_COURIERS,
-            // Internasional: satu kurir, tarif flat (lihat ShippingService)
+            // Internasional: kurir RajaOngkir (lihat ShippingService)
             'internationalCouriers' => $this->shipping->intlCouriers(),
             'freeShipping' => $freeShipping,
             'freeShippingNote' => FreeShippingRules::summary($freeShipping),

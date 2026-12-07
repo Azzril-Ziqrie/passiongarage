@@ -32,7 +32,9 @@ final readonly class RemoveCartItem
                 ->where('c.status', AddToCart::CART_STATUS_ACTIVE)
                 ->delete();
         } catch (Throwable $e) {
-            return ['message' => '', 'error' => 'Failed to remove item: ' . $e->getMessage()];
+            report($e);
+
+            return ['message' => '', 'error' => 'Failed to remove item. Please try again.'];
         }
 
         return $deleted > 0

@@ -60,7 +60,9 @@ Ringkas:
       RAJAONGKIR_API_KEY, EXCHANGERATE_API_KEY
       SMTP_PASSWORD, ADMIN_SMTP_PASSWORD
  3. Buat APP_KEY:      php artisan key:generate
- 4. Pastikan APP_ENV=production dan APP_DEBUG=false.
+ 4. Pastikan APP_ENV=production, APP_DEBUG=false, SESSION_SECURE_COOKIE=true.
+ 5. SEGERA setelah deploy buka /admin/login dan buat password admin
+    (kalau database baru, pengunjung pertama yang membukanya bisa membuatnya).
 
 ---------------------------------------------------------------------
  F. MIGRASI & CACHE (jalankan setiap selesai deploy)

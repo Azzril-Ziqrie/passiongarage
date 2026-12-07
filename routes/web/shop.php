@@ -23,8 +23,8 @@ Route::middleware('site.gate')->group(function (): void {
     Route::post('/cart.php', Shop\RemoveCartItemController::class);
 
     Route::get('/register', Shop\ShowRegisterController::class)->name('shop.register');
-    Route::post('/register', Shop\RegisterController::class)->name('shop.register.store');
-    Route::post('/register.php', Shop\RegisterController::class);
+    Route::post('/register', Shop\RegisterController::class)->middleware('throttle:10,1')->name('shop.register.store');
+    Route::post('/register.php', Shop\RegisterController::class)->middleware('throttle:10,1');
 
     // Form password site gate bisa POST ke URL .php lama (mis. /shop.php) — tetap diterima.
     Route::post('/shop.php', Shop\IndexController::class);
@@ -42,8 +42,8 @@ Route::post('/buy-now.php', Shop\BuyNowController::class);
 Route::match(['GET', 'HEAD', 'POST'], '/sync-cart', Shop\SyncCartController::class)->name('shop.sync-cart');
 Route::post('/sync-cart.php', Shop\SyncCartController::class);
 
-Route::match(['GET', 'HEAD', 'POST'], '/auth_api', Shop\AuthApiController::class)->name('shop.auth-api');
-Route::post('/auth_api.php', Shop\AuthApiController::class);
+Route::match(['GET', 'HEAD', 'POST'], '/auth_api', Shop\AuthApiController::class)->middleware('throttle:10,1')->name('shop.auth-api');
+Route::post('/auth_api.php', Shop\AuthApiController::class)->middleware('throttle:10,1');
 
 /* ── logout (semua method, tanpa site gate) ─────────────────────── */
 Route::match(['GET', 'HEAD', 'POST'], '/logout', Shop\LogoutController::class)->name('shop.logout');

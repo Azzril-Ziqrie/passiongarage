@@ -53,13 +53,15 @@
       cancelAnimationFrame(frame);
       drag = { x: e.clientX, left: strip.scrollLeft, samples: [{ x: e.clientX, t: e.timeStamp }] };
       dragged = false;
-      strip.setPointerCapture(e.pointerId);
     });
 
     strip.addEventListener('pointermove', function (e) {
       if (!drag) return;
+      if (!(e.buttons & 1)) { endDrag(); return; }   // tombol dilepas di luar strip
       var dx = e.clientX - drag.x;
       if (!dragged && Math.abs(dx) < DRAG_THRESHOLD) return;
+      // capture baru setelah benar-benar menggeser: kalau sejak pointerdown, klik jatuh ke strip dan link kartu tidak terbuka
+      if (!dragged) strip.setPointerCapture(e.pointerId);
       dragged = true;
       strip.classList.add('is-dragging');
       strip.scrollLeft = drag.left - dx;

@@ -34,14 +34,16 @@
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 64px;
-    height: auto;
+    width: auto;
+    height: 38px;
     transform: translate(-50%, -50%);
     opacity: 0;
     transition: opacity .45s ease;
   }
   #global-loader.is-formed .loader-particles { opacity: 0; }
   #global-loader.is-formed .loader-logo { opacity: 1; animation: ldBreath 2.6s ease-in-out .5s infinite; }
+
+  @media (max-width: 899px) { .loader-logo { height: 36px; } }
 
   @keyframes ldBreath {
     0%, 100% { transform: translate(-50%, -50%) scale(1);    opacity: .92; }
@@ -77,9 +79,9 @@
   /* ── Intro logo: partikel → logo ─────────────────────────── */
 
   var TIMING       = { duration: 1050, stagger: 380 }; // ms; total ±1,4 detik sampai logo utuh
-  var PARTICLE_GAP = 1.8;  // jarak sampel (px CSS) di dalam bentuk logo
-  var DOT_SIZE     = 1.2;
-  var PARTICLE_SCATTER = 48; // seberapa jauh (px) partikel tersebar dari tempatnya di awal
+  var PARTICLE_GAP = 1;    // jarak sampel (px CSS) di dalam bentuk logo
+  var DOT_SIZE     = 0.9;
+  var PARTICLE_SCATTER = 24; // seberapa jauh (px) partikel tersebar dari tempatnya di awal
   var INK          = '#111';
 
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

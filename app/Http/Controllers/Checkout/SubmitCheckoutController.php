@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Checkout;
 
+use App\Actions\Checkout\BuildCheckoutPage;
 use App\Http\Controllers\Checkout\Concerns\RendersCheckoutPage;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
@@ -58,7 +59,7 @@ final class SubmitCheckoutController extends Controller
                 if ($posted->has('kasera_method')) {
                     return StartKaseraPaymentController::class;
                 }
-                if ($request->files->has('payment_proof')) {
+                if (BuildCheckoutPage::MANUAL_TRANSFER_ENABLED && $request->files->has('payment_proof')) {
                     return UploadPaymentProofController::class;
                 }
             }

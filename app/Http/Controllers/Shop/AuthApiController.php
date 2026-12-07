@@ -36,8 +36,7 @@ final readonly class AuthApiController
 
         $payload = $request->payload();
         if (!$payload->isKnownAction()) {
-            Log::error('[auth_api] Unknown action. POST keys: ' . implode(',', array_keys($request->request->all()))
-                . ' | raw: ' . $request->getContent());
+            Log::warning('[auth_api] Unknown action.');
             return $this->respond(400, false, 'Unknown action.');
         }
 

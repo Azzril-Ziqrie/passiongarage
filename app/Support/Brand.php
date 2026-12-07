@@ -27,7 +27,7 @@ final class Brand
     public const MARK = 'assets/images/passiongarage-dots.png';   // hanya tiga titik, hitam, transparan (navbar)
 
     // Isi dengan URL profil Instagram brand; kosong = ikon Instagram disembunyikan di footer.
-    public const INSTAGRAM = 'https://www.instagram.com/passiongarage/';
+    public const INSTAGRAM = 'https://www.instagram.com/passiongarage.id/';
 
     public const WHATSAPP = 'https://wa.me/6282197404484';
 

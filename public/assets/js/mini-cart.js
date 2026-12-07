@@ -90,6 +90,8 @@ window.DDMiniCart = (function () {
 
       setText('cartCount', count);
       setText('navCartCount', count);
+      var badge = document.getElementById('navCartCount');
+      if (badge) badge.setAttribute('data-count', count);
       setText('menuCartCount', count);
 
       if (!body || !foot) return;

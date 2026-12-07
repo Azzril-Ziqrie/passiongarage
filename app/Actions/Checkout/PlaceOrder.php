@@ -12,6 +12,7 @@ use App\Http\Payloads\Checkout\PlaceOrderPayload;
 use App\Services\CurrencyService;
 use App\Services\ShippingService;
 use App\Support\FreeShippingRules;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
@@ -49,6 +50,11 @@ final readonly class PlaceOrder
         $error = $this->validationError($payload, $cartItems, $subtotal, $serverShippingIdr, $promoResult);
         if ($error !== null) {
             return PlaceOrderResult::failed($error, $form);
+        }
+
+        if ($form['shipping_mode'] === ComputeServerShippingCost::MODE_DOMESTIC) {
+            $form['country_code'] = 'ID';
+            $form['country_name'] = 'Indonesia';
         }
 
         // Internasional: negara diambil dari daftar statis (bukan dari input browser); country_code = kode ISO.
@@ -126,14 +132,25 @@ final readonly class PlaceOrder
                     'notes' => 'Order created. Waiting for payment method selection.',
                 ]);
             });
+        } catch (QueryException $e) {
+            report($e);
+
+            return PlaceOrderResult::failed('Failed to create order. Please try again.', $form);
         } catch (Throwable $e) {
             return PlaceOrderResult::failed('Failed to create order: ' . $e->getMessage(), $form);
         }
 
         if ($payload->mode === CheckoutMode::BuyNow) {
             session()->forget('buy_now');
-        } elseif ($userId === null) {
+        } else {
             session()->put('guest_cart', []);
+            if ($userId !== null) {
+                DB::table('cart_items')
+                    ->whereIn('cart_id', DB::table('carts')->select('id')->where('user_id', $userId)->where('status', 'active'))
+                    ->delete();
+            }
+            // Layout mengosongkan keranjang di browser (localStorage) pada halaman berikutnya.
+            session()->flash('cart_ordered', true);
         }
 
         return PlaceOrderResult::created($orderNumber, $form);
@@ -181,13 +198,16 @@ final readonly class PlaceOrder
             $form['courier_code'],
             $form['courier_service'],
             CheckoutCart::totalWeightGram($cartItems),
+            $cheapestIdr,
         );
         if ($serverShippingIdr === null) {
             return 'Could not verify the shipping cost. Please re-select your destination and courier service.';
         }
 
-        // Gratis ongkir: ongkir server jadi 0 sebelum promo & total dihitung.
-        if (FreeShippingRules::applies($this->getFreeShippingSettings->handle(), $form['shipping_mode'], $subtotal)) {
+        // Gratis ongkir hanya untuk layanan termurah: ongkir server jadi 0 sebelum promo & total dihitung.
+        if ($cheapestIdr !== null && $serverShippingIdr <= $cheapestIdr
+            && FreeShippingRules::applies($this->getFreeShippingSettings->handle(), $form['shipping_mode'], $subtotal)
+        ) {
             $serverShippingIdr = 0.0;
         }
         if ($serverShippingIdr < 0) {

@@ -10,7 +10,7 @@ use Throwable;
 
 /**
  * Hitung ulang ongkir (IDR) di sisi server, supaya nilai shipping_cost dari browser tidak dipercaya begitu saja.
- * Domestik: RajaOngkir (domestic-cost, price=lowest). Internasional: tarif flat ShippingService.
+ * Domestik: RajaOngkir (domestic-cost, price=lowest). Internasional: RajaOngkir (international-cost).
  * Label layanan harus sama dengan yang ditampilkan di checkout (lihat calculateShipping() di JS).
  * null kalau gagal / layanan tidak ditemukan. (dulu lookupShippingCostIdr() di checkout.php)
  */
@@ -22,14 +22,16 @@ final readonly class ComputeServerShippingCost
         private ShippingService $shipping,
     ) {}
 
-    public function handle(string $mode, string $destination, string $courier, string $service, int $weightGram): ?float
+    /** @param-out ?float $cheapestIdr tarif termurah kurir ini ke tujuan itu (dasar gratis ongkir) */
+    public function handle(string $mode, string $destination, string $courier, string $service, int $weightGram, ?float &$cheapestIdr = null): ?float
     {
+        $cheapestIdr = null;
         if ($destination === '' || $courier === '' || $service === '' || $weightGram <= 0) {
             return null;
         }
 
         if ($mode !== self::MODE_DOMESTIC) {
-            return $this->internationalCost($destination, $courier, $service);
+            return $this->internationalCost($destination, $courier, $service, $weightGram, $cheapestIdr);
         }
 
         $result = $this->shipping->calculateDomesticShippingResponse($destination, $courier, $weightGram, 'lowest');
@@ -42,6 +44,9 @@ final readonly class ComputeServerShippingCost
         if (!is_array($rows)) {
             return null;
         }
+
+        $costs = array_filter(array_column($this->shipping->normalizeServices($body['raw']), 'cost'), static fn (float $cost): bool => $cost > 0);
+        $cheapestIdr = $costs !== [] ? min($costs) : null;
 
         foreach ($rows as $row) {
             $label = (string) ($row['service'] ?? ($row['description'] ?? ($row['name'] ?? ($row['code'] ?? 'Service'))));
@@ -61,11 +66,13 @@ final readonly class ComputeServerShippingCost
         return null;
     }
 
-    /** Internasional: tarif flat, tidak bergantung berat. */
-    private function internationalCost(string $destination, string $courier, string $service): ?float
+    /** Internasional: tarif RajaOngkir sesuai berat. */
+    private function internationalCost(string $destination, string $courier, string $service, int $weightGram, ?float &$cheapestIdr): ?float
     {
         try {
-            foreach ($this->shipping->intlShippingServices($destination, $courier) ?? [] as $row) {
+            $services = $this->shipping->intlShippingServices($destination, $courier, $weightGram) ?? [];
+            $cheapestIdr = $services !== [] ? (float) min(array_column($services, 'cost')) : null;
+            foreach ($services as $row) {
                 if ($row['service'] === $service) {
                     return (float) $row['cost'];
                 }

@@ -8,49 +8,45 @@
 
 @section('head')
   <style>
-    .cart-wrap { max-width: 960px; }
+    /* Satu kolom di tengah: judul → info ongkir → item → subtotal → checkout. */
+    .cart-wrap { max-width: 760px; font-size: 13px; }
+    .cart-wrap .page-title { text-align: center; margin-bottom: 12px; }
+    .cart-note-ship { text-align: center; color: var(--ink-2); margin-bottom: 32px; }
     .cart-wrap .alert { margin-bottom: 20px; }
-    .cart-empty-page { padding: 48px 0; color: var(--mute); }
-    .cart-empty-page .btn { margin-top: 20px; }
+    .cart-wrap .btn { min-height: 50px; font-size: 13px; }
+    .cart-empty-page { text-align: center; padding: 32px 0; color: var(--ink-2); font-size: 15px; }
+    .cart-empty-page .btn { margin-top: 24px; min-width: 220px; }
 
+    .cart-list { border-top: 1px solid var(--line); }
     .cart-row {
       display: grid;
-      grid-template-columns: 110px minmax(0, 1fr) auto;
-      gap: 20px;
-      align-items: start;
-      padding: 20px 0;
-      border-top: 1px solid var(--line);
+      grid-template-columns: 112px minmax(0, 1fr) auto;
+      gap: 4px 20px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--line);
     }
-    .cart-row:last-child { border-bottom: 1px solid var(--line); }
-    .cart-media {
-      display: block;
-      aspect-ratio: 3 / 4;
-      background: var(--tile);
-      overflow: hidden;
-    }
-    .cart-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .cart-name { font-size: 13px; font-weight: 500; line-height: 1.4; margin-bottom: 6px; }
-    .cart-price { font-size: 13px; }
-    .cart-meta { margin-top: 6px; font-size: 12px; color: var(--mute); }
-    .cart-side { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
-    .cart-qty { font-size: 12px; color: var(--mute); }
+    .cart-media { display: block; aspect-ratio: 3 / 4; background: var(--tile); border-radius: var(--r-sm); overflow: hidden; }
+    .cart-media img { width: 100%; height: 100%; object-fit: cover; }
+    .cart-info { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+    .cart-name { font-size: 15px; font-weight: 500; line-height: 1.35; }
+    .cart-meta { color: var(--ink-2); }
+    .cart-info form { margin-top: auto; }
     .cart-remove {
-      border: 0; background: none; padding: 0; min-height: 44px; cursor: pointer;
-      font-size: 12px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px;
+      min-width: 44px; min-height: 44px; text-align: left;
+      color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px;
     }
-    .cart-remove:hover { color: var(--mute); }
+    .cart-remove:hover { color: var(--ink); }
+    .cart-line { font-size: 15px; font-weight: 500; text-align: right; }
 
-    .cart-summary {
-      display: flex; justify-content: flex-end; align-items: center; gap: 28px;
-      margin-top: 28px;
-    }
-    .cart-total { font-size: 14px; font-weight: 500; }
+    .cart-summary { margin-top: 28px; text-align: center; }
+    .cart-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 17px; font-weight: 500; }
+    .cart-hint { margin: 8px 0 20px; text-align: left; color: var(--ink-2); }
+    .cart-continue { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; }
 
     @media (max-width: 560px) {
-      .cart-row { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; }
-      .cart-side { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
-      .cart-summary { flex-direction: column; align-items: stretch; gap: 14px; }
-      .cart-summary .btn { width: 100%; }
+      .cart-row { grid-template-columns: 88px minmax(0, 1fr); column-gap: 14px; }
+      .cart-media { grid-row: span 2; align-self: start; }
+      .cart-line { grid-column: 2; text-align: left; }
     }
   </style>
 @endsection
@@ -59,6 +55,10 @@
   <main class="page-main">
     <div class="page-wrap cart-wrap">
       <h1 class="page-title">Cart{{ $cartCount > 0 ? ' (' . (int) $cartCount . ')' : '' }}</h1>
+
+      @if ($cartItems && $freeShippingNote !== '')
+        <p class="cart-note-ship">{{ $freeShippingNote }}</p>
+      @endif
 
       @if ($message !== '')
         <div class="alert alert--ok" role="status">{{ $message }}</div>
@@ -70,40 +70,40 @@
       @if (!$cartItems)
         <div class="cart-empty-page">
           <p>Your cart is empty.</p>
-          <a href="{{ url('shop') }}" class="btn">Continue shopping</a>
+          <a href="{{ url('shop') }}" class="btn btn--solid">Continue shopping</a>
         </div>
       @else
-        <section aria-label="Cart items">
+        <section class="cart-list" aria-label="Cart items">
           @foreach ($cartItems as $item)
             <article class="cart-row">
               <a class="cart-media" href="{{ url('product') }}?slug={{ urlencode((string) $item['slug']) }}" aria-label="View {{ $item['name'] }}">
                 <img src="{{ $item['thumbnail'] }}" alt="{{ $item['name'] }}" loading="lazy" decoding="async">
               </a>
 
-              <div>
+              <div class="cart-info">
                 <h2 class="cart-name">{{ $item['name'] }}</h2>
-                <p class="cart-price">{{ ddFormatMoney((float) $item['price']) }}</p>
                 @if (($item['category_slug'] ?? 'fashion') === 'fashion')
-                  <div class="cart-meta">Size {{ $item['size_name'] }}</div>
+                  <p class="cart-meta">Size {{ $item['size_name'] }}</p>
                 @endif
-              </div>
-
-              <div class="cart-side">
-                <span class="cart-qty">Qty {{ (int) $item['quantity'] }}</span>
+                <p class="cart-meta">{{ ddFormatMoney((float) $item['price']) }} × {{ (int) $item['quantity'] }}</p>
                 <form method="POST" action="" onsubmit="return confirm('Remove this item from cart?');">
                   @csrf
                   <input type="hidden" name="action" value="remove_item">
                   <input type="hidden" name="cart_item_id" value="{{ (int) $item['id'] }}">
-                  <button type="submit" class="cart-remove">Remove</button>
+                  <button type="submit" class="cart-remove" aria-label="Remove {{ $item['name'] }}">Remove</button>
                 </form>
               </div>
+
+              <p class="cart-line">{{ ddFormatMoney((float) $item['price'] * (int) $item['quantity']) }}</p>
             </article>
           @endforeach
         </section>
 
         <div class="cart-summary">
-          <div class="cart-total">Total {{ ddFormatMoney($cartTotal) }}</div>
-          <a href="{{ url('checkout') }}" class="btn btn--solid">Continue to checkout</a>
+          <div class="cart-total"><span>Subtotal</span><span>{{ ddFormatMoney($cartTotal) }}</span></div>
+          <p class="cart-hint">Shipping and discount codes are calculated at checkout.</p>
+          <a href="{{ url('checkout') }}" class="btn btn--solid btn--block">Check out</a>
+          <a href="{{ url('shop') }}" class="cart-continue link-u">Continue shopping</a>
         </div>
       @endif
     </div>

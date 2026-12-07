@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Orders;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
 
@@ -33,6 +34,10 @@ final readonly class MarkOrderPaid
 
             if (strtolower((string) $order->payment_status) === 'paid') {
                 DB::rollBack();
+
+                if ($reference !== null && $reference !== '' && $reference !== (string) $order->payment_reference) {
+                    Log::error("[payment] Order {$order->order_number} already paid; second payment {$provider} {$reference} needs a refund check.");
+                }
 
                 return ['already_paid' => true, 'warnings' => []];
             }

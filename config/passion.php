@@ -37,7 +37,10 @@ return [
     'rajaongkir' => [
         'base_url'            => 'https://rajaongkir.komerce.id/api/v1',
         'api_key'             => env('RAJAONGKIR_API_KEY', ''),
-        'origin_city_id'      => 4816,
+        // ID lokasi asal domestik dari pencarian destinasi RajaOngkir.
+        'origin_city_id'      => (int) env('RAJAONGKIR_ORIGIN_ID', 4816),
+        // ID asal untuk ongkir internasional; ganti kalau RajaOngkir meminta ID yang berbeda dari domestik.
+        'intl_origin_id'      => (int) env('RAJAONGKIR_INTL_ORIGIN_ID', 4816),
         'default_weight_gram' => 1000,
     ],
 

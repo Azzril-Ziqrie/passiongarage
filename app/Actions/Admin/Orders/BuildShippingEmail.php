@@ -46,20 +46,8 @@ final readonly class BuildShippingEmail
         $courierSafe = $this->e($courier);
         $serviceSafe = $this->e($service);
         $trackingSafe = $this->e($trackingNumber);
-        $invoiceUrl = $this->invoiceUrl($order);
         $storeName = $this->e(self::STORE_NAME);
         $storeEmail = $this->e(self::STORE_EMAIL);
-
-        $invoiceHtml = '';
-        if ($invoiceUrl !== '') {
-            $invoiceHtml = '
-          <tr>
-            <td style="padding-top:10px;font-size:14px;line-height:1.7;color:#444;">
-              Invoice:
-              <a href="' . $this->e($invoiceUrl) . '" style="color:#111;text-decoration:underline;">Download Invoice</a>
-            </td>
-          </tr>';
-        }
 
         return '
     <!doctype html>
@@ -102,7 +90,6 @@ final readonly class BuildShippingEmail
                   </table>
                   <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;">
                     <tr><td style="font-size:14px;line-height:1.7;color:#555;">Please keep this tracking number for your shipment reference.</td></tr>
-                    ' . $invoiceHtml . '
                   </table>
                   <table width="100%" cellpadding="0" cellspacing="0" border="0">
                     <tr><td style="font-size:14px;line-height:1.7;color:#555;padding-top:4px;">Thank you for shopping with ' . $storeName . '.</td></tr>
@@ -121,21 +108,6 @@ final readonly class BuildShippingEmail
       </table>
     </body>
     </html>';
-    }
-
-    /** URL invoice absolut dari host request saat ini (dulu buildInvoiceUrl()). @param array<string, mixed> $order */
-    private function invoiceUrl(array $order): string
-    {
-        if (empty($order['invoice_path'])) {
-            return '';
-        }
-        $request = request();
-        $host = $request->getHttpHost();
-        if ($host === '') {
-            return '';
-        }
-
-        return $request->getScheme() . '://' . $host . '/' . ltrim((string) $order['invoice_path'], '/');
     }
 
     private function e(?string $value): string

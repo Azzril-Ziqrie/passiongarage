@@ -34,7 +34,7 @@ Route::post('/kasera-webhook.php', Checkout\KaseraWebhookController::class);
 Route::get('/generate-invoice', Checkout\GenerateInvoiceController::class)->name('invoice.generate');
 
 /* ── AJAX ongkir: dipanggil JS dengan .php, TIDAK dialihkan (lihat LegacyPhpRedirect::EXCLUDED) ── */
-Route::prefix('config')->group(function (): void {
+Route::prefix('config')->middleware('throttle:60,1')->group(function (): void {
     Route::match(['GET', 'POST'], '/get-domestic-destinations.php', Checkout\DomesticDestinationsController::class);
     Route::match(['GET', 'POST'], '/get-international-destinations.php', Checkout\InternationalDestinationsController::class);
     Route::match(['GET', 'POST'], '/get-intl-countries.php', Checkout\IntlCountriesController::class);

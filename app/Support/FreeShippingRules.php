@@ -62,6 +62,6 @@ final readonly class FreeShippingRules
             ? ' on orders of $'.number_format($settings['min_subtotal'], fmod($settings['min_subtotal'], 1.0) == 0.0 ? 0 : 2).' or more'
             : ' on every order';
 
-        return $what.$min.'.';
+        return $what.$min.' (lowest-cost service of your chosen courier).';
     }
 }
