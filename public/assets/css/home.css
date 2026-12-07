@@ -1,58 +1,54 @@
 /* Halaman depan: hero, intro, galeri foto/GIF, pop-up mata uang. Dimuat setelah site.css. */
 
 /* ── pop-up mata uang ────────────────────────────────────── */
-#currencyGate{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px}
-/* latar: halaman di belakang diburamkan; dialog di atasnya kaca transparan */
-#currencyGate::before{
-  content:"";position:absolute;inset:0;
-  background:rgba(0,0,0,.18);
-  -webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);
-  animation:cg-veil .35s ease both;
-}
+#currencyGate{position:fixed;inset:0;z-index:100000;display:flex;align-items:flex-end;justify-content:center}
+#currencyGate::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55);animation:cg-veil .3s ease both}
 html.cg-skip #currencyGate{display:none}
 body.cg-lock{overflow:hidden}
 
-#currencyGate .cg-dialog{
-  position:relative;outline:none;width:100%;max-width:380px;padding:40px 32px 32px;text-align:center;
-  color:var(--ink);
-  background:rgba(255,255,255,.52);
-  -webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);
-  border:1px solid rgba(255,255,255,.6);border-radius:var(--r-lg);
-  box-shadow:0 30px 80px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.7);
-  animation:cg-pop .5s cubic-bezier(.2,.9,.25,1.05) both;
+#currencyGate .cg-sheet{
+  position:relative;outline:none;width:100%;max-width:460px;max-height:92vh;max-height:92dvh;overflow-y:auto;
+  padding:16px 20px calc(20px + env(safe-area-inset-bottom));
+  background:#fff;color:var(--ink);border-radius:28px 28px 0 0;
+  box-shadow:0 24px 70px rgba(0,0,0,.3);
+  animation:cg-up .45s cubic-bezier(.2,.9,.25,1) both;
 }
-#currencyGate .cg-dialog .modal-text{color:var(--ink)}
-#currencyGate .cg-flag{display:inline-block;width:40px;height:30px;margin-bottom:12px;border:1px solid rgba(0,0,0,.15);border-radius:3px;object-fit:cover}
-#currencyGate .cg-list{display:grid;gap:8px}
-#currencyGate a.cg-opt{
-  position:relative;padding:14px 12px;display:flex;flex-direction:column;gap:2px;
-  border:1px solid rgba(0,0,0,.28);border-radius:var(--r-md);
-  background:rgba(255,255,255,.34);
-  transition:background-color .18s ease,color .18s ease,border-color .18s ease,transform .12s ease-out;
-}
-#currencyGate a.cg-opt:hover,#currencyGate a.cg-opt:focus-visible,#currencyGate a.cg-opt.cg-rec{background:var(--ink);border-color:var(--ink);color:#fff;outline:none}
-#currencyGate a.cg-opt:active{transform:scale(.98)}
-#currencyGate .cg-code{font-size:12px;font-weight:600}
-#currencyGate .cg-name{font-size:10px;opacity:.75}
-#currencyGate .cg-badge{position:absolute;top:6px;right:8px;font-size:9px;font-weight:600;letter-spacing:.08em}
-#currencyGate select{
-  margin-top:12px;width:100%;padding:10px;font-size:12px;color:var(--ink);
-  border:1px solid rgba(0,0,0,.28);border-radius:var(--r-sm);background:rgba(255,255,255,.4);
-}
-#currencyGate .cg-note{margin-top:16px;font-size:10px;color:rgba(0,0,0,.72)}
+#currencyGate .cg-head{display:flex;align-items:center;justify-content:space-between}
+#currencyGate .cg-head img{width:auto;height:30px}
+#currencyGate .cg-close{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#f2f2f2}
+#currencyGate .cg-title{margin-top:20px;font-size:1.75rem;line-height:1.15;font-weight:500;letter-spacing:-.025em;text-wrap:balance}
+#currencyGate .cg-sub{margin-top:8px;font-size:.9375rem;line-height:1.45;color:#555}
 
+#currencyGate .cg-tiles{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-top:24px}
+#currencyGate .cg-tile{
+  display:flex;flex-direction:column;min-width:0;padding:18px 16px 16px;border-radius:18px;background:#f2f2f2;
+  transition:transform .12s ease-out,background-color .15s ease;
+}
+#currencyGate .cg-tile:hover{background:#e8e8e8}
+#currencyGate .cg-rec,#currencyGate .cg-rec:hover{background:var(--ink);color:#fff}
+#currencyGate .cg-opt:active{transform:scale(.97)}
+#currencyGate .cg-opt:focus-visible,#currencyGate select:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#currencyGate .cg-code{font-size:2.5rem;line-height:1;font-weight:500;letter-spacing:-.035em}
+#currencyGate .cg-name{margin-top:20px;font-size:.875rem;font-weight:500;line-height:1.3}
+#currencyGate .cg-rate{margin-top:2px;font-size:.8125rem;color:#555;font-variant-numeric:tabular-nums}
+#currencyGate .cg-rec .cg-rate{color:#c4c4c4}
+
+#currencyGate .cg-more{position:relative;margin-top:10px}
+#currencyGate .cg-more::after{content:"";position:absolute;right:20px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+#currencyGate select{
+  -webkit-appearance:none;appearance:none;width:100%;min-height:52px;padding:0 44px 0 16px;
+  font:inherit;font-size:1rem;color:var(--ink);background:#fff;border:1px solid #d6d6d6;border-radius:14px;cursor:pointer;
+}
+
+@media(min-width:700px){
+  #currencyGate{align-items:center;padding:24px}
+  #currencyGate .cg-sheet{padding:24px 28px 28px;border-radius:28px}
+}
 @keyframes cg-veil{from{opacity:0}to{opacity:1}}
-@keyframes cg-pop{
-  from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(10px)}
-  to{opacity:1;transform:none;filter:blur(0)}
-}
+@keyframes cg-up{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){
-  #currencyGate::before,#currencyGate .cg-dialog{animation:none}
-  #currencyGate a.cg-opt{transition:none}
-}
-@media(prefers-reduced-transparency:reduce){
-  #currencyGate::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.45)}
-  #currencyGate .cg-dialog{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+  #currencyGate::before,#currencyGate .cg-sheet{animation:none}
+  #currencyGate .cg-tile{transition:none}
 }
 
 /* ══ halaman depan — tata letak mengikuti referensi (SNIDER.png) ══════════════

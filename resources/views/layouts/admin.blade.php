@@ -94,7 +94,7 @@
       body.side-open .side-scrim { opacity: 1; pointer-events: auto; }
       body.side-open { overflow: hidden; }
     }
-    @media (prefers-reduced-motion: reduce) {
+    @media (max-width: 980px) and (prefers-reduced-motion: reduce) {
       .sidebar { transition: opacity .2s ease, visibility 0s !important; transform: none !important; opacity: 0; }
       body.side-open .sidebar { opacity: 1; }
     }

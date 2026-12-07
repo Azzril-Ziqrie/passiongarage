@@ -209,11 +209,21 @@
     if (other) other.addEventListener('change', function () {
       if (!other.value) return;
       picked();
-      location.href = 'set-currency.php?to=' + encodeURIComponent(other.value);
+      location.href = 'set-currency?to=' + encodeURIComponent(other.value);
     });
 
-    var focusTarget = gate.querySelector('a.cg-rec') || $('cgDialog');
-    if (focusTarget) focusTarget.focus({ preventScroll: true });
+    // Nama lengkap mata uang; browser tanpa Intl.DisplayNames tetap menampilkan kodenya.
+    try {
+      var names = new Intl.DisplayNames(['en'], { type: 'currency' });
+      gate.querySelectorAll('[data-currency]').forEach(function (el) { el.textContent = names.of(el.dataset.currency); });
+      if (other) Array.prototype.forEach.call(other.options, function (o) { if (o.value) o.textContent = o.value + ' — ' + names.of(o.value); });
+    } catch (e) {}
+
+    // Esc = tombol tutup (tetap USD).
+    gate.addEventListener('keydown', function (e) { if (e.key === 'Escape') gate.querySelector('.cg-close').click(); });
+
+    var dialog = $('cgDialog');
+    if (dialog) dialog.focus({ preventScroll: true });
   })();
 
   /* ── bar pengumuman: sembunyi saat scroll ke bawah, muncul lagi saat scroll ke atas ── */
