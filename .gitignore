@@ -39,3 +39,7 @@ Thumbs.db
 
 # Gambar placeholder produk dummy (lokal)
 /public/assets/images/products/dummy-*
+
+# Penanda migrasi otomatis (per server, jangan di-commit)
+/storage/framework/migrations.state
+/storage/framework/migrations.lock

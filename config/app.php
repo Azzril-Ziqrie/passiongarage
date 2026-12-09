@@ -67,6 +67,9 @@ return [
 
     'timezone' => env('APP_TIMEZONE', 'UTC'),
 
+    /* Jalankan migrasi yang belum jalan otomatis setelah deploy (lihat App\Http\Middleware\AutoMigrate). */
+    'auto_migrate' => env('AUTO_MIGRATE', true),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\AdminAuthenticate;
+use App\Http\Middleware\AutoMigrate;
 use App\Http\Middleware\LegacyPhpRedirect;
 use App\Http\Middleware\SiteGate;
 use Illuminate\Foundation\Application;
@@ -18,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // GET /shop.php → 301 /shop, /index → / (dulu .htaccess)
         $middleware->prepend(LegacyPhpRedirect::class);
+        // Migrasi otomatis setelah deploy (hosting tanpa SSH); lihat AutoMigrate.
+        $middleware->prepend(AutoMigrate::class);
 
         $middleware->alias([
             'site.gate' => SiteGate::class,           // password gate storefront (dulu includes/site_gate.php)
