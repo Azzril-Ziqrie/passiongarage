@@ -15,12 +15,10 @@ use Throwable;
 
 /**
  * Data halaman Product Manager (GET admin/dashboard-product): pilihan kategori & ukuran, produk yang sedang
- * diedit (?edit=ID) beserta ukuran & gambar detailnya, dan 12 produk terbaru.
+ * diedit (?edit=ID) beserta ukuran & gambar detailnya, dan semua produk (terbaru di atas).
  */
 final readonly class FetchProductManagerData
 {
-    private const RECENT_LIMIT = 12;
-
     public function __construct(
         private CurrencyService $currency,
     ) {}
@@ -122,7 +120,6 @@ final readonly class FetchProductManagerData
                     'categories.name as category_name',
                 ])
                 ->orderByDesc('products.id')
-                ->limit(self::RECENT_LIMIT)
                 ->get(),
         );
 

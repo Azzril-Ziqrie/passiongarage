@@ -660,10 +660,12 @@
 
       <div class="section">
         <div class="section-head">
-          <span>Recent Products</span>
-          <span>Latest 12</span>
+          <span>All Products</span>
+          <span>{{ count($recentProducts) }} total</span>
         </div>
         <div class="section-body">
+          <input type="search" id="product-filter" class="form-input" placeholder="Search by name or category..."
+                 style="margin-bottom:12px;" autocomplete="off">
           <div class="table-wrap">
             <table>
               <thead>
@@ -681,7 +683,7 @@
                   <tr><td colspan="6" style="color:#888;">No products yet.</td></tr>
                 @else
                   @foreach ($recentProducts as $item)
-                    <tr>
+                    <tr class="product-row" data-search="{{ mb_strtolower(($item['name'] ?? '').' '.($item['category_name'] ?? '')) }}">
                       <td>
                         @if (!empty($item['thumbnail']))
                           <img class="thumb-mini"
@@ -727,6 +729,18 @@
 @endsection
 
 @section('scripts')
+  <script>
+    (function () {
+      var f = document.getElementById('product-filter');
+      if (!f) return;
+      f.addEventListener('input', function () {
+        var q = f.value.trim().toLowerCase();
+        document.querySelectorAll('tr.product-row').forEach(function (r) {
+          r.style.display = r.dataset.search.indexOf(q) === -1 ? 'none' : '';
+        });
+      });
+    })();
+  </script>
   <script>
     const nameInput = document.getElementById('name');
     const slugInput = document.getElementById('slug');
