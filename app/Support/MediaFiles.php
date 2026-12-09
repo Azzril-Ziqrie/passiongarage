@@ -18,7 +18,7 @@ final readonly class MediaFiles
         if (! $relativePath || ! str_starts_with($relativePath, self::DELETABLE_ROOT) || str_contains($relativePath, '..')) {
             return;
         }
-        $absolute = public_path($relativePath);
+        $absolute = uploadPath($relativePath);
         if (is_file($absolute)) {
             @unlink($absolute);
         }
@@ -27,7 +27,7 @@ final readonly class MediaFiles
     /** [lebar, tinggi] gambar tersimpan (path relatif public/), atau [null, null]. */
     public static function imageSize(string $relativePath): array
     {
-        $info = @getimagesize(public_path($relativePath));
+        $info = @getimagesize(uploadPath($relativePath));
 
         return $info ? [(int) $info[0], (int) $info[1]] : [null, null];
     }

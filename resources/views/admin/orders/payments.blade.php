@@ -44,6 +44,16 @@
     .badge.pending { border-color: #b25e00; color: #b25e00; }
     @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
   </style>
+<script>
+  (function () {
+    var b = document.getElementById('copyLink'), i = document.getElementById('payLink');
+    if (!b || !i) return;
+    b.addEventListener('click', function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).catch(function () { i.select(); document.execCommand('copy'); });
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    });
+  })();
+</script>
 @endsection
 
 @section('topbar')
@@ -63,6 +73,7 @@
     </section>
 
     @if ($error !== '')<div class="notice error">{{ $error }}</div>@endif
+    @if ($notice !== '')<div class="notice success">{{ $notice }}</div>@endif
     @if (!$hasLiveRates)
       <div class="notice">Live exchange rates are unavailable (no <code>EXCHANGERATE_API_KEY</code> set), so only USD and IDR (fallback rate) can be used.</div>
     @endif
@@ -70,8 +81,30 @@
     <section class="panel">
       @if ($current)
         <div class="box" id="payBox">
-          <h2>{{ $current['status'] === 'paid' ? 'Payment received' : 'Pay with PayPal' }}</h2>
-          <p class="total">${{ number_format((float) $current['amount_usd'], 2) }} <small style="font-size:14px">USD</small></p>
+          @php $curPaxel = \App\Support\ShippingCarriers::isLocal($current['shipping_method'] ?? 'dhl'); $payLink = url('pay/' . $current['reference']); @endphp
+          <h2>{{ $current['status'] === 'paid' ? 'Payment received' : 'Payment link · ' . (strtoupper($current['shipping_method'] ?? 'dhl') . ($curPaxel ? ' (Kasera, IDR)' : ' (PayPal, USD)')) }}</h2>
+          @if ($curPaxel)
+            <p class="total">Rp {{ number_format((float) $current['amount_idr'], 0, ',', '.') }}</p>
+          @else
+            <p class="total">${{ number_format((float) $current['amount_usd'], 2) }} <small style="font-size:14px">USD</small></p>
+          @endif
+          @if ($current['status'] !== 'paid')
+            <div class="field">
+              <label for="payLink">Send this link to the customer</label>
+              <div style="display:flex;gap:8px">
+                <input type="text" id="payLink" readonly value="{{ $payLink }}" onclick="this.select()">
+                <button type="button" class="btn-secondary" id="copyLink" style="flex:none">Copy</button>
+              </div>
+            </div>
+            <p style="margin:0 0 12px"><a class="btn" href="{{ $whatsappUrl }}" target="_blank" rel="noopener">Send via WhatsApp</a></p>
+            <form method="POST" action="{{ url('admin/payments/send-link') }}" style="margin:0 0 16px">
+              @csrf
+              <input type="hidden" name="reference" value="{{ $current['reference'] }}">
+              <button type="submit" class="btn-secondary" {{ $current['payer_email'] ? '' : 'disabled' }}>{{ $current['payer_email'] ? 'Email link to ' . $current['payer_email'] : 'Add a payer email to send by email' }}</button>
+              @if (!empty($current['link_sent_at']))<span class="muted"> Sent {{ date('d M H:i', strtotime((string) $current['link_sent_at'])) }}</span>@endif
+            </form>
+            <p style="margin:0 0 16px"><a class="btn-secondary" href="{{ $payLink }}" target="_blank" rel="noopener">Open invoice page</a></p>
+          @endif
           <p class="muted">
             {{ $current['title'] }} · {{ $current['reference'] }}
             @if ($current['source_currency'] !== 'USD')
@@ -79,7 +112,7 @@
               @ 1 USD = {{ rtrim(rtrim(number_format((float) $current['exchange_rate'], 6, '.', ''), '0'), '.') }} {{ $current['source_currency'] }}
             @endif
           </p>
-          @if ($payable)
+          @if ($payable && !$curPaxel)
             <div id="paypal-button-container"></div>
             <div id="paypal-status" class="muted" style="color:#d70015"></div>
           @else
@@ -95,6 +128,17 @@
             <label for="title">For</label>
             <input type="text" id="title" name="title" maxlength="190" required
                    value="{{ $form['title'] ?? '' }}" placeholder="e.g. Event booth fee, Photographer deposit">
+          </div>
+          <div class="field">
+            <label for="shipping">Shipping</label>
+            <select id="shipping" name="shipping">
+              @foreach (\App\Support\ShippingCarriers::INTERNATIONAL as $code => $name)
+                <option value="{{ $code }}" {{ ($form['shipping'] ?? 'dhl') === $code ? 'selected' : '' }}>{{ $name }} — international (PayPal, charged in USD)</option>
+              @endforeach
+              @foreach (\App\Support\ShippingCarriers::LOCAL as $code => $name)
+                <option value="{{ $code }}" {{ ($form['shipping'] ?? '') === $code ? 'selected' : '' }}>{{ $name }} — domestic (Kasera, charged in IDR)</option>
+              @endforeach
+            </select>
           </div>
           <div class="grid">
             <div class="field">
@@ -129,7 +173,7 @@
                    value="{{ $form['payer_email'] ?? '' }}">
           </div>
           <div class="preview" id="preview">You will pay <strong>$0.00</strong> USD</div>
-          <button type="submit" class="btn">Continue to PayPal</button>
+          <button type="submit" class="btn">Create payment link</button>
         </form>
       @endif
 
@@ -150,7 +194,7 @@
                   <td>${{ number_format((float) $h['amount_usd'], 2) }}</td>
                   <td><span class="badge {{ $h['status'] }}">{{ $h['status'] }}</span></td>
                   <td>{{ date('d M Y H:i', strtotime((string) ($h['paid_at'] ?: $h['created_at']))) }}</td>
-                  <td>@if ($h['status'] !== 'paid')<a class="btn-secondary" href="{{ url('admin/payments') }}?pay={{ urlencode($h['reference']) }}">Pay</a>@endif</td>
+                  <td>@if ($h['status'] !== 'paid')<a class="btn-secondary" href="{{ url('admin/payments') }}?pay={{ urlencode($h['reference']) }}">Link</a>@endif</td>
                 </tr>
               @endforeach
             </tbody>
@@ -164,22 +208,33 @@
   <script>
     // Pratinjau konversi. Nominal resmi tetap dihitung ulang di server saat dikirim.
     (function () {
+      var LOCAL = {!! json_encode(array_keys(\App\Support\ShippingCarriers::LOCAL)) !!};
       var RATES = {!! json_encode($rates, JSON_HEX_TAG | JSON_HEX_AMP) !!};
       var amount = document.getElementById('amount'), cur = document.getElementById('currency'), out = document.getElementById('preview');
-      function sync() {
+      var sync = function () {
         var a = parseFloat(amount.value), r = RATES[cur.value], c = cur.value;
         if (!isFinite(a) || a <= 0 || !r) { out.innerHTML = 'You will pay <strong>$0.00</strong> USD'; return; }
         var usd = Math.round(a / r * 100) / 100;
         var text = 'You will pay <strong>$' + usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</strong> USD';
         if (c !== 'USD') text += '<br><small>' + a.toLocaleString('en-US') + ' ' + c + ' · 1 USD = ' + r + ' ' + c + ' (estimate)</small>';
         out.innerHTML = text;
-      }
+      };
+      var ship = document.getElementById('shipping'), btn = document.querySelector('#payForm button[type=submit]');
+      var base = sync;
+      sync = function () {
+        base();
+        if (ship && LOCAL.indexOf(ship.value) !== -1) {
+          var a = parseFloat(amount.value), r = RATES[cur.value], idr = RATES['IDR'];
+          if (isFinite(a) && a > 0 && r && idr) out.innerHTML = 'Customer pays <strong>Rp ' + Math.round(cur.value === 'IDR' ? a : a / r * idr).toLocaleString('id-ID') + '</strong> via Kasera';
+        }
+      };
+      if (ship) ship.addEventListener('change', sync);
       amount.addEventListener('input', sync);
       cur.addEventListener('change', sync);
       sync();
     })();
   </script>
-@elseif ($payable)
+@elseif ($payable && !\App\Support\ShippingCarriers::isLocal($current['shipping_method'] ?? 'dhl'))
   <script src="https://www.paypal.com/sdk/js?client-id={{ config('passion.paypal.client_id') }}&components=buttons&currency=USD&intent=capture"></script>
   <script>
     (function () {

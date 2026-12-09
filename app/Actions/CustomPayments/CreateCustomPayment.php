@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Actions\CustomPayments;
 
+use App\Services\CurrencyService;
 use App\Support\PaymentCurrencies;
+use App\Support\ShippingCarriers;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -20,6 +22,8 @@ final readonly class CreateCustomPayment
 
     public const MIN_USD = 0.01;
 
+    public const MIN_IDR = 1000;
+
     /** Detail pembayar (opsional): kolom → panjang maksimum. */
     public const PAYER_FIELDS = [
         'payer_name' => 150,
@@ -34,10 +38,12 @@ final readonly class CreateCustomPayment
     public function __construct(
         private PaymentCurrencies $currencies,
         private FindCustomPayment $findCustomPayment,
+        private CurrencyService $currencyService,
     ) {}
 
     /** @return array{0: ?array, 1: ?string} [baris, error] */
-    public function handle(string $title, float $amount, string $currency, array $payerInput = []): array
+    /** @param string $shipping 'dhl' (internasional, PayPal USD) atau jne|jnt|paxel (lokal, Kasera IDR) */
+    public function handle(string $title, float $amount, string $currency, array $payerInput = [], string $shipping = 'dhl'): array
     {
         [$payer, $payerError] = $this->cleanPayer($payerInput);
         if ($payer === null) {
@@ -63,6 +69,19 @@ final readonly class CreateCustomPayment
             return [null, 'Amount is too large (maximum is $'.number_format(self::MAX_USD, 2).' USD).'];
         }
 
+        $shipping = strtolower(trim($shipping));
+        if (! in_array($shipping, ShippingCarriers::codes(), true)) {
+            return [null, 'Please choose a shipping carrier.'];
+        }
+        // Kurir lokal (JNE/J&T/Paxel) ditagih dalam IDR lewat Kasera: nominal rupiah dipakai apa adanya bila diinput IDR.
+        $amountIdr = null;
+        if (ShippingCarriers::isLocal($shipping)) {
+            $amountIdr = strtoupper(trim($currency)) === 'IDR' ? (int) round($amount) : (int) $this->currencyService->convertToIdr($conv['usd']);
+            if ($amountIdr < self::MIN_IDR) {
+                return [null, 'Amount is too small for local shipping (minimum is Rp '.number_format(self::MIN_IDR, 0, ',', '.').').'];
+            }
+        }
+
         $reference = self::REFERENCE_PREFIX.strtoupper(bin2hex(random_bytes(5)));
         DB::table('custom_payments')->insert($payer + [
             'reference' => $reference,
@@ -71,6 +90,8 @@ final readonly class CreateCustomPayment
             'source_amount' => number_format($amount, 2, '.', ''),
             'source_currency' => strtoupper(trim($currency)),
             'exchange_rate' => $conv['rate'],
+            'shipping_method' => $shipping,
+            'amount_idr' => $amountIdr,
         ]);
 
         return [$this->findCustomPayment->handle($reference), null];

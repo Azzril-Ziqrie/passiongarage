@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\Orders\ApprovePaymentController;
 use App\Http\Controllers\Admin\Orders\CapturePaymentController;
 use App\Http\Controllers\Admin\Orders\CreatePaymentOrderController;
 use App\Http\Controllers\Admin\Orders\RejectPaymentController;
+use App\Http\Controllers\Admin\Orders\SendPaymentLinkController;
 use App\Http\Controllers\Admin\Orders\ShowOrderDetailController;
 use App\Http\Controllers\Admin\Orders\ShowOrdersDashboardController;
 use App\Http\Controllers\Admin\Orders\ShowPaymentsController;
@@ -31,6 +32,7 @@ Route::middleware('admin.auth')->prefix('admin')->group(function (): void {
 
     Route::get('payments', ShowPaymentsController::class);
     Route::legacyPost('payments', StoreCustomPaymentController::class);
+    Route::post('payments/send-link', SendPaymentLinkController::class);
     Route::legacyPost('payment-create-order', CreatePaymentOrderController::class);
     Route::legacyPost('payment-capture', CapturePaymentController::class);
 

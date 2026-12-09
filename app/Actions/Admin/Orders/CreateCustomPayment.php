@@ -24,6 +24,7 @@ final readonly class CreateCustomPayment
             $payload->amount(),
             $payload->currency,
             $payload->payerInput(),
+            $payload->shipping,
         );
     }
 }

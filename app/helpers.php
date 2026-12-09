@@ -47,11 +47,25 @@ if (! function_exists('sentenceCase')) {
     }
 }
 
+if (! function_exists('uploadPath')) {
+    /**
+     * Lokasi file hasil upload (foto produk, hero, blog, bukti bayar, dll).
+     * Default public/ (dev lokal). Di produksi isi UPLOADS_PATH di .env dengan folder
+     * DI LUAR web root & di luar folder git, supaya deploy tidak pernah menghapusnya.
+     */
+    function uploadPath(string $relative = ''): string
+    {
+        $root = rtrim((string) config('filesystems.uploads_root'), '/\\');
+
+        return $relative === '' ? $root : $root.DIRECTORY_SEPARATOR.ltrim($relative, '/\\');
+    }
+}
+
 if (! function_exists('siteAsset')) {
     /** URL aset di public/ + ?v=mtime supaya cache browser ikut berganti saat file berubah. */
     function siteAsset(string $path): string
     {
-        $absolute = public_path($path);
+        $absolute = is_file(public_path($path)) ? public_path($path) : uploadPath($path);
 
         return asset($path).(is_file($absolute) ? '?v='.filemtime($absolute) : '');
     }

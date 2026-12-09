@@ -34,7 +34,7 @@ final readonly class UpdateHeroSlide
                 }
                 $newImage = $this->storeImage->handle(
                     $payload->image,
-                    public_path(CreateHeroSlide::UPLOAD_DIR),
+                    uploadPath(CreateHeroSlide::UPLOAD_DIR),
                     CreateHeroSlide::UPLOAD_DIR,
                     CreateHeroSlide::PREFIX,
                     CreateHeroSlide::MAX_WIDTH,

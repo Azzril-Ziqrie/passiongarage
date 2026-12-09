@@ -40,7 +40,7 @@ final readonly class StoreProductImage
         }
 
         try {
-            return (string) $this->storeImage->handle($file, public_path(self::UPLOAD_BASE_PATH), self::UPLOAD_BASE_PATH, 'product_');
+            return (string) $this->storeImage->handle($file, uploadPath(self::UPLOAD_BASE_PATH), self::UPLOAD_BASE_PATH, 'product_');
         } catch (\Throwable) {
             throw new RuntimeException('Failed to move uploaded image.');
         }

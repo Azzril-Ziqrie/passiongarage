@@ -81,6 +81,43 @@ final readonly class MailService
         return $this->currency->formatMoney((float) $amount, $currency);
     }
 
+    /** Email berisi link pembayaran (invoice DHL/Paxel) ke pembayar. false kalau email tidak valid / gagal kirim. */
+    public function sendPaymentLinkEmail(array $payment, string $link): bool
+    {
+        $email = trim((string) ($payment['payer_email'] ?? ''));
+        if ($email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+        $paxel = \App\Support\ShippingCarriers::isLocal($payment['shipping_method'] ?? 'dhl');
+        $total = $paxel
+            ? 'Rp '.number_format((float) ($payment['amount_idr'] ?? 0), 0, ',', '.')
+            : '$'.number_format((float) $payment['amount_usd'], 2).' USD';
+        $e = static fn (mixed $v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+
+        try {
+            $mail = $this->createMailer();
+            $mail->addAddress($email, (string) ($payment['payer_name'] ?? ''));
+            $mail->isHTML(true);
+            $mail->Subject = Brand::NAME.' Invoice — '.$payment['reference'];
+            $mail->Body = '<div style="font-family:-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;max-width:480px;margin:0 auto;padding:32px 20px;color:#1d1d1f;">'
+                .'<img src="'.rtrim(self::SITE_URL, '/').'/'.Brand::LOGO.'" alt="'.$e(Brand::NAME).'" height="28" style="display:block;margin-bottom:28px;">'
+                .'<div style="font-size:12px;font-weight:600;letter-spacing:.04em;color:#6e6e73;text-transform:uppercase;">Invoice · '.$e($payment['reference']).'</div>'
+                .'<div style="font-size:40px;line-height:1.05;letter-spacing:-.03em;font-weight:700;margin:8px 0;">'.$e($total).'</div>'
+                .'<div style="font-size:17px;margin-bottom:6px;">'.$e($payment['title']).'</div>'
+                .'<div style="font-size:14px;color:#6e6e73;margin-bottom:28px;">'.\App\Support\ShippingCarriers::label($payment['shipping_method'] ?? 'dhl').'</div>'
+                .'<a href="'.$e($link).'" style="display:block;text-align:center;background:#0071e3;color:#fff;text-decoration:none;font-weight:600;font-size:17px;padding:16px;border-radius:14px;">View invoice &amp; pay</a>'
+                .'<p style="font-size:12px;color:#6e6e73;margin-top:24px;">If the button does not work, open this link:<br>'.$e($link).'</p></div>';
+            $mail->AltBody = Brand::NAME.' invoice '.$payment['reference'].': '.$total.'. Pay here: '.$link;
+            $mail->send();
+
+            return true;
+        } catch (\Throwable $ex) {
+            Log::error('Payment link email failed: '.$ex->getMessage());
+
+            return false;
+        }
+    }
+
     /** Kirim invoice HTML ke pembeli. false kalau email tidak valid / gagal kirim (dicatat ke log). (dulu sendDDInvoiceEmail()) */
     public function sendInvoiceEmail(array|object $order): bool
     {

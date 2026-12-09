@@ -11,6 +11,7 @@ declare(strict_types=1);
 */
 
 use App\Http\Controllers\Checkout;
+use App\Http\Controllers\Pay;
 use Illuminate\Support\Facades\Route;
 
 /* ── Halaman checkout & pembayaran (di balik site gate, seperti checkout.php lama) ── */
@@ -25,6 +26,14 @@ Route::match(['GET', 'POST'], '/paypal-create-order', Checkout\CreatePaypalOrder
 Route::post('/paypal-create-order.php', Checkout\CreatePaypalOrderController::class);
 Route::match(['GET', 'POST'], '/paypal-capture-order', Checkout\CapturePaypalOrderController::class)->name('paypal.capture');
 Route::post('/paypal-capture-order.php', Checkout\CapturePaypalOrderController::class);
+
+/* ── Link pembayaran / invoice untuk customer (dibuat admin di /admin/payments). Tanpa login. ── */
+Route::prefix('pay')->middleware('throttle:60,1')->group(function (): void {
+    Route::get('/{reference}', Pay\ShowPayLinkController::class)->where('reference', 'PAY-[A-Za-z0-9]+')->name('pay.show');
+    Route::post('/{reference}/kasera', Pay\StartKaseraPayLinkController::class)->where('reference', 'PAY-[A-Za-z0-9]+')->name('pay.kasera');
+    Route::post('/{reference}/paypal-create', Pay\CreatePayLinkPayPalOrderController::class)->where('reference', 'PAY-[A-Za-z0-9]+');
+    Route::post('/{reference}/paypal-capture', Pay\CapturePayLinkPayPalController::class)->where('reference', 'PAY-[A-Za-z0-9]+');
+});
 
 /* ── Webhook Kasera Pay: URL /kasera-webhook.php terdaftar di dashboard Kasera — jangan diubah ── */
 Route::match(['GET', 'POST'], '/kasera-webhook', Checkout\KaseraWebhookController::class)->name('kasera.webhook');

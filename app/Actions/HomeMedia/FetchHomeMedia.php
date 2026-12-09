@@ -34,7 +34,7 @@ final readonly class FetchHomeMedia
         }
 
         return array_values(array_filter($rows, static function (array $row): bool {
-            $exists = is_file(public_path(ltrim((string) $row['media'], '/')));
+            $exists = is_file(uploadPath(ltrim((string) $row['media'], '/')));
             if (! $exists) {
                 Log::warning('[home_media] file missing on server, skipped: '.$row['media']);
             }

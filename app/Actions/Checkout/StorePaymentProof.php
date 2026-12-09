@@ -38,7 +38,7 @@ final readonly class StorePaymentProof
             return PaymentStepResult::error('Only JPG, PNG, or PDF files are allowed.');
         }
 
-        $directory = public_path(self::DIRECTORY);
+        $directory = uploadPath(self::DIRECTORY);
         if (!is_dir($directory)) {
             mkdir($directory, 0775, true);
         }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Checkout;
 
 use App\Actions\Checkout\Results\WebhookResult;
+use App\Actions\CustomPayments\MarkCustomPaymentPaid;
 use App\Actions\Orders\MarkOrderPaid;
 use App\Services\KaseraClient;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +30,7 @@ final readonly class HandleKaseraWebhook
     public function __construct(
         private KaseraClient $kasera,
         private MarkOrderPaid $markOrderPaid,
+        private MarkCustomPaymentPaid $markCustomPaymentPaid,
     ) {}
 
     public function handle(string $rawBody, string $signatureV1, string $signatureLegacy): WebhookResult
@@ -75,6 +77,15 @@ final readonly class HandleKaseraWebhook
             $txStatus = strtolower((string) ($data['status'] ?? ''));
             $isPaid = in_array($event, self::PAID_EVENTS, true) || $this->kasera->isPaidStatus($txStatus);
             $isExpired = in_array($event, self::EXPIRED_EVENTS, true) || $txStatus === 'expired';
+
+            // Link pembayaran (invoice Paxel): external_id berawalan PAY-, bukan nomor order.
+            if (str_starts_with((string) $orderNumber, 'PAY-')) {
+                if ($isPaid) {
+                    $this->markCustomPaymentPaid->handle((string) $orderNumber, self::PROVIDER);
+                }
+
+                return WebhookResult::json(200, ['status' => 'success', 'message' => 'Webhook processed']);
+            }
 
             if ($isPaid) {
                 $orderId = (int) DB::table('orders')->where('order_number', $orderNumber)->value('id');

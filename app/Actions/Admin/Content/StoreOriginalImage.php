@@ -44,7 +44,7 @@ final readonly class StoreOriginalImage
         }
 
         try {
-            return (string) $this->storeImage->handle($file, public_path($dirWeb), $dirWeb, $prefix);
+            return (string) $this->storeImage->handle($file, uploadPath($dirWeb), $dirWeb, $prefix);
         } catch (\Throwable $e) {
             throw new RuntimeException($messages['move']);
         }
@@ -56,7 +56,7 @@ final readonly class StoreOriginalImage
         if (!$relativePath) {
             return;
         }
-        $absolute = public_path(ltrim($relativePath, '/'));
+        $absolute = uploadPath(ltrim($relativePath, '/'));
         if (is_file($absolute)) {
             @unlink($absolute);
         }

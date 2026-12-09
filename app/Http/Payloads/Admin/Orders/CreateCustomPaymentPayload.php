@@ -13,6 +13,7 @@ final readonly class CreateCustomPaymentPayload
         public string $payerName,
         public string $payerEmail,
         public string $payerPhone,
+        public string $shipping = 'dhl',
     ) {}
 
     /** Nominal seperti versi lama: (float) str_replace(',', '', amount). */
@@ -38,6 +39,7 @@ final readonly class CreateCustomPaymentPayload
             'title' => $this->title,
             'amount' => $this->amountInput,
             'currency' => $this->currency,
+            'shipping' => $this->shipping,
         ] + $this->payerInput();
     }
 }

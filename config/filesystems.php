@@ -73,6 +73,12 @@ return [
     |
     */
 
+    /*
+    | Folder hasil upload website. Kosong = public/ (lokal). Produksi: isi UPLOADS_PATH
+    | dengan path absolut di luar web root, mis. /home/uXXXX/passion-uploads
+    */
+    'uploads_root' => env('UPLOADS_PATH') ?: public_path(),
+
     'links' => [
         public_path('storage') => storage_path('app/public'),
     ],

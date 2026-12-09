@@ -52,6 +52,6 @@ final readonly class CreateHomeMedia
     {
         $aspect = $placement === HomeMediaRenderer::JOURNAL_PLACEMENT ? HomeMediaRenderer::JOURNAL_ASPECT : null;
 
-        return $this->storeImage->handle($file, public_path(self::UPLOAD_DIR), self::UPLOAD_DIR, self::PREFIX, self::MAX_WIDTH, $aspect);
+        return $this->storeImage->handle($file, uploadPath(self::UPLOAD_DIR), self::UPLOAD_DIR, self::PREFIX, self::MAX_WIDTH, $aspect);
     }
 }

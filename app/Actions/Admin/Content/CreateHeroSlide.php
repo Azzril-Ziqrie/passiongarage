@@ -26,7 +26,7 @@ final readonly class CreateHeroSlide
     public function handle(HeroSlidePayload $payload): ContentActionResult
     {
         try {
-            $path = $this->storeImage->handle($payload->image, public_path(self::UPLOAD_DIR), self::UPLOAD_DIR, self::PREFIX, self::MAX_WIDTH);
+            $path = $this->storeImage->handle($payload->image, uploadPath(self::UPLOAD_DIR), self::UPLOAD_DIR, self::PREFIX, self::MAX_WIDTH);
             if ($path === null) {
                 return ContentActionResult::failure('Image upload failed.');
             }
