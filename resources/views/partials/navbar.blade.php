@@ -53,6 +53,8 @@
       <img src="https://flagcdn.com/w80/{{ $flag }}.png" alt="" width="24" height="16" onerror="this.style.display='none'">
       {{ trim($currency . ' ' . $symbol) }}
     </a>
+    {{-- mobile/tablet: ikon kaca pembesar membuka kolom search di bawah navbar (desktop memakai form inline di bawah) --}}
+    <button type="button" class="nav-icon-btn" id="searchToggle" aria-label="Search" aria-expanded="false" aria-controls="mobileSearch"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500 21 21"/></svg></button>
     <button class="nav-btn" id="openAccountBtn" aria-label="Account"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="9.5" r="3.5"/><path d="M5.5 19c1.4-2.6 3.8-4 6.5-4s5.1 1.4 6.5 4"/></svg><span class="nav-text">Account</span></button>
     <form class="search-form" action="{{ $ctx['searchAction'] }}" method="GET" role="search">
       @if ($ctx['category'] !== '')<input type="hidden" name="category" value="{{ $ctx['category'] }}">@endif
@@ -62,4 +64,10 @@
     <a class="nav-btn nav-about" href="{{ url('about') }}">About</a>
     <button class="nav-btn" id="openCartBtn" aria-label="Cart"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8.5h14l1 11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.500z"/><path d="M9 6a3 3 0 0 1 6 0"/></svg><span class="nav-text">Cart </span><span id="navCartCount" data-count="0">0</span></button>
   </div>
+
+  <form class="mobile-search" id="mobileSearch" action="{{ $ctx['searchAction'] }}" method="GET" role="search">
+    @if ($ctx['category'] !== '')<input type="hidden" name="category" value="{{ $ctx['category'] }}">@endif
+    <input type="search" name="search" placeholder="Search products" value="{{ $ctx['search'] }}" aria-label="Search products" enterkeyhint="search" autocomplete="off">
+    <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="18" height="18"><circle cx="10.5" cy="10.5" r="6.500"/><path d="M15.500 15.500 21 21"/></svg></button>
+  </form>
 </header>

@@ -64,6 +64,25 @@
   on('closeAccountBtn', 'click', function () { close('accountPopup'); });
   on('accountBackdrop', 'click', function () { close('accountPopup'); });
   on('overlay', 'click', closeAll);
+
+  /* search mobile/tablet: ikon di navbar membuka kolom search di bawahnya */
+  var searchToggle = $('searchToggle'), searchBar = $('mobileSearch');
+  function setSearch(openIt) {
+    if (!searchToggle || !searchBar) return;
+    searchBar.classList.toggle('is-open', openIt);
+    searchToggle.setAttribute('aria-expanded', openIt ? 'true' : 'false');
+    if (openIt) { closeAll(); var input = searchBar.querySelector('input[type=search]'); if (input) input.focus({ preventScroll: true }); }
+  }
+  if (searchToggle && searchBar) {
+    searchToggle.addEventListener('click', function () { setSearch(!searchBar.classList.contains('is-open')); });
+    document.addEventListener('pointerdown', function (e) {
+      if (searchBar.classList.contains('is-open') && !searchBar.contains(e.target) && !searchToggle.contains(e.target)) setSearch(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && searchBar.classList.contains('is-open')) { setSearch(false); searchToggle.focus({ preventScroll: true }); }
+    });
+    ['openCartBtn', 'openAccountBtn', 'menuToggle'].forEach(function (id) { on(id, 'click', function () { setSearch(false); }); });
+  }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
 
   document.querySelectorAll('[data-close]').forEach(function (el) {

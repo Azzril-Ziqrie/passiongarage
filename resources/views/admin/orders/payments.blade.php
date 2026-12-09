@@ -1,5 +1,5 @@
 {{-- Pembayaran manual via PayPal (dulu admin/payments.php). --}}
-@extends('layouts.admin', ['admin' => ['title' => 'Payments']])
+@extends('layouts.admin', ['admin' => ['title' => 'Invoices & payment links']])
 
 
 @section('styles')
@@ -26,7 +26,8 @@
     .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
     .field small { color: #666; font-size: 12px; line-height: 1.5; }
     label { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
-    input, select { width: 100%; min-height: 48px; border: 1px solid #bdbdbd; background: #fff; padding: 12px 14px; outline: none; font: inherit; color: #111; }
+    input, select, textarea { width: 100%; min-height: 48px; border: 1px solid #bdbdbd; background: #fff; padding: 12px 14px; outline: none; font: inherit; color: #111; }
+    textarea { resize: vertical; }
     .btn, .btn-secondary { min-height: 40px; padding: 0 16px; border: 1px solid #111; background: #111; color: #fff; text-transform: uppercase; font-size: 12px; letter-spacing: .6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-family: inherit; }
     .btn-secondary { background: transparent; color: #111; border-color: #999; }
     .preview { padding: 14px 16px; border: 1px dashed #999; background: #fff; margin-bottom: 16px; font-size: 14px; line-height: 1.7; }
@@ -68,8 +69,8 @@
 
   <main class="wrap">
     <section class="head">
-      <h1 class="title">Payments</h1>
-      <p class="sub">Enter an amount in USD or another currency, we convert it to USD, then you pay it with PayPal. PayPal always charges in USD.</p>
+      <h1 class="title">Invoices &amp; payment links</h1>
+      <p class="sub">Create an invoice with a payment link and send it to the customer. International carriers (DHL, POS) pay with PayPal in USD; local carriers (JNE, J&amp;T, Paxel) pay with Kasera in IDR.</p>
     </section>
 
     @if ($error !== '')<div class="notice error">{{ $error }}</div>@endif
@@ -107,6 +108,7 @@
           @endif
           <p class="muted">
             {{ $current['title'] }} · {{ $current['reference'] }}
+            @if (!empty($current['notes']))<br>{!! nl2br(e($current['notes'])) !!}@endif
             @if ($current['source_currency'] !== 'USD')
               <br>{{ $current['source_currency'] }} {{ number_format((float) $current['source_amount'], 2) }}
               @ 1 USD = {{ rtrim(rtrim(number_format((float) $current['exchange_rate'], 6, '.', ''), '0'), '.') }} {{ $current['source_currency'] }}
@@ -122,7 +124,7 @@
         </div>
       @else
         <form method="POST" action="{{ url('admin/payments') }}" class="box" id="payForm">
-          <h2>New payment</h2>
+          <h2>New invoice</h2>
           @csrf
           <div class="field">
             <label for="title">For</label>
@@ -155,6 +157,10 @@
               </select>
             </div>
           </div>
+          <div class="field">
+            <label for="notes">Details (optional)</label>
+            <textarea id="notes" name="notes" rows="3" maxlength="1000" placeholder="Destination, weight, notes for the customer">{{ $form['notes'] ?? '' }}</textarea>
+          </div>
           <div class="grid">
             <div class="field">
               <label for="payer_name">Name (optional)</label>
@@ -178,7 +184,7 @@
       @endif
 
       <div class="box">
-        <h2>Recent payments</h2>
+        <h2>Recent invoices</h2>
         @if (!$history)
           <p class="sub">No payments yet.</p>
         @else

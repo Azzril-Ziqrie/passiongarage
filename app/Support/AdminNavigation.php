@@ -33,6 +33,7 @@ final readonly class AdminNavigation
             ],
             'Orders & shipping' => [
                 [$a('dashboard-orders'), 'i-bag', 'Orders', $pendingOrders],
+                [$a('payments'), 'i-card', 'Invoices & payment links', null],
                 [$a('send-resi'), 'i-truck', 'Send tracking', null],
                 [$a('dashboard-free-shipping'), 'i-truck', 'Free shipping', null],
             ],
@@ -46,7 +47,6 @@ final readonly class AdminNavigation
                 [$a('set-diskon'), 'i-percent', 'Discounts', null],
                 [$a('promo-codes'), 'i-percent', 'Promo codes', null],
                 [$a('campaign-email'), 'i-mail', 'Email campaign', null],
-                [$a('payments'), 'i-card', 'Payments', null],
             ],
             'Storefront content' => [
                 [$a('dashboard-hero'), 'i-image', 'Hero banner', null],

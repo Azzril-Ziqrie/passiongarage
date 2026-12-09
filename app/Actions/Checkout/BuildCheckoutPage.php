@@ -19,7 +19,7 @@ use App\Support\FreeShippingRules;
 final readonly class BuildCheckoutPage
 {
     /** Kurir domestik (kode => label). */
-    public const DOMESTIC_COURIERS = ['jne' => 'JNE'];
+    public const DOMESTIC_COURIERS = ['jne' => 'JNE', 'jnt' => 'J&T'];
 
     /** Bank transfer manual + upload bukti: disembunyikan sementara; ubah ke true untuk mengaktifkan lagi. */
     public const MANUAL_TRANSFER_ENABLED = false;

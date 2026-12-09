@@ -33,6 +33,8 @@ final readonly class CreateCustomPayment
 
     private const TITLE_MAX = 190;
 
+    private const NOTES_MAX = 1000;
+
     private const REFERENCE_PREFIX = 'PAY-';
 
     public function __construct(
@@ -43,7 +45,7 @@ final readonly class CreateCustomPayment
 
     /** @return array{0: ?array, 1: ?string} [baris, error] */
     /** @param string $shipping 'dhl' (internasional, PayPal USD) atau jne|jnt|paxel (lokal, Kasera IDR) */
-    public function handle(string $title, float $amount, string $currency, array $payerInput = [], string $shipping = 'dhl'): array
+    public function handle(string $title, float $amount, string $currency, array $payerInput = [], string $shipping = 'dhl', string $notes = ''): array
     {
         [$payer, $payerError] = $this->cleanPayer($payerInput);
         if ($payer === null) {
@@ -91,6 +93,7 @@ final readonly class CreateCustomPayment
             'source_currency' => strtoupper(trim($currency)),
             'exchange_rate' => $conv['rate'],
             'shipping_method' => $shipping,
+            'notes' => ($notes = trim(mb_substr($notes, 0, self::NOTES_MAX))) === '' ? null : $notes,
             'amount_idr' => $amountIdr,
         ]);
 

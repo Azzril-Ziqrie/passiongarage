@@ -76,6 +76,7 @@
 
     <section class="card" aria-label="Invoice details">
       <div class="row"><span>Shipping</span><span>{{ $carrier }}</span></div>
+      @if (!empty($payment['notes']))<div class="row"><span>Details</span><span style="white-space:pre-line">{{ $payment['notes'] }}</span></div>@endif
       @if ($payment['payer_name'])<div class="row"><span>Billed to</span><span>{{ $payment['payer_name'] }}</span></div>@endif
       @if ($payment['payer_email'])<div class="row"><span>Email</span><span>{{ $payment['payer_email'] }}</span></div>@endif
       @if ($issued !== '')<div class="row"><span>Issued</span><span>{{ $issued }}</span></div>@endif

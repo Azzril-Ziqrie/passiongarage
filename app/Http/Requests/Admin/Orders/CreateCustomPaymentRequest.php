@@ -29,6 +29,7 @@ final class CreateCustomPaymentRequest extends FormRequest
             'payer_email' => ['nullable', 'string'],
             'payer_phone' => ['nullable', 'string'],
             'shipping' => ['nullable', 'string'],
+            'notes' => ['nullable', 'string'],
         ];
     }
 
@@ -42,6 +43,7 @@ final class CreateCustomPaymentRequest extends FormRequest
             payerEmail: (string) $this->input('payer_email', ''),
             payerPhone: (string) $this->input('payer_phone', ''),
             shipping: (string) $this->input('shipping', 'dhl'),
+            notes: (string) $this->input('notes', ''),
         );
     }
 }

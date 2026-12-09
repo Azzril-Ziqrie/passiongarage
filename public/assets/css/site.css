@@ -453,3 +453,17 @@ button{cursor:pointer;background:none;border:none}
 body footer.site-footer .footer{text-align:center;padding-bottom:max(16px,env(safe-area-inset-bottom))}
 body footer.site-footer .footer-copy{font-size:min(9px,2.3vw)}
 body.home footer.site-footer .footer-inner{padding-bottom:0}
+
+/* ── search mobile/tablet: ikon di navbar → kolom search turun di bawah navbar ───────── */
+.mobile-search{display:none}
+@media(max-width:899px){
+  .mobile-search{position:absolute;top:100%;left:0;right:0;display:flex;align-items:center;gap:8px;padding:8px 12px;color:var(--ink);background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:0 1px 0 rgba(0,0,0,.06),0 8px 20px rgba(0,0,0,.06);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .2s ease,transform .3s var(--ease),visibility 0s .3s}
+  .mobile-search.is-open{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .3s var(--ease),visibility 0s}
+  .mobile-search input{flex:1;min-width:0;height:40px;padding:0 14px;border:0;border-radius:10px;outline:0;background:rgba(0,0,0,.06);color:var(--ink);font-size:16px;-webkit-appearance:none;appearance:none}
+  .mobile-search input::placeholder{color:var(--ink);opacity:.5}
+  .mobile-search input:focus{background:rgba(0,0,0,.09)}
+  .mobile-search button{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:40px;border-radius:10px;color:var(--ink);transition:transform .1s ease-out,opacity .1s ease-out}
+  .mobile-search button:active{transform:scale(.94);opacity:.6}
+}
+@media(prefers-reduced-motion:reduce){.mobile-search,.mobile-search.is-open{transform:none;transition:opacity .15s ease,visibility 0s}}
+@media(prefers-reduced-transparency:reduce){.mobile-search{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
