@@ -14,7 +14,8 @@ final readonly class FetchAdminCategories
     public function handle(): array
     {
         return CategoryTree::flatten(Category::query()->toBase()
-            ->select(['id', 'parent_id', 'name', 'slug', 'has_size', 'nav_section', 'show_in_bar', 'created_at'])
+            ->select(['id', 'parent_id', 'name', 'slug', 'has_size', 'nav_section', 'show_in_bar', 'sort_order', 'created_at'])
+            ->orderBy('sort_order')
             ->orderBy('id')
             ->get()
             ->map(static fn (object $row): array => [
@@ -25,6 +26,7 @@ final readonly class FetchAdminCategories
                 'has_size' => (int) $row->has_size === 1,
                 'nav_section' => (int) $row->nav_section === 1,
                 'show_in_bar' => (int) $row->show_in_bar === 1,
+                'sort_order' => (int) $row->sort_order,
                 'created_at' => (string) $row->created_at,
             ])
             ->all());

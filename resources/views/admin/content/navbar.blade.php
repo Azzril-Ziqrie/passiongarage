@@ -14,7 +14,7 @@
       <div class="hero-left">
         <div class="eyebrow">{{ \App\Support\Brand::NAME }} Admin</div>
         <h1 class="headline">Navbar</h1>
-        <p class="subcopy"><strong>In navbar</strong>: the category gets its own menu in the header, with its sub categories in a dropdown. <strong>In category bar</strong>: the category shows in the bar under the homepage banner (after “Shop all”). You can also rename categories here.</p>
+        <p class="subcopy"><strong>In navbar</strong>: the category gets its own menu in the header, with its sub categories in a dropdown. <strong>In category bar</strong>: the category shows in the bar under the homepage banner (after “Shop all”). <strong>Order</strong>: lower numbers come first (e.g. Merch 1, Vintage 2), among categories at the same level. You can also rename categories here.</p>
       </div>
       <div class="hero-right">
         <div class="eyebrow">Status</div>
@@ -36,10 +36,11 @@
             @csrf
             <div class="table-wrap">
               <table>
-                <thead><tr><th>In navbar</th><th>In category bar</th><th>Name</th><th>URL slug</th></tr></thead>
+                <thead><tr><th>Order</th><th>In navbar</th><th>In category bar</th><th>Name</th><th>URL slug</th></tr></thead>
                 <tbody>
                 @foreach ($categories as $cat)
                   <tr>
+                    <td><input type="number" name="order[{{ $cat['id'] }}]" class="form-input" value="{{ $cat['sort_order'] }}" min="0" max="99999" aria-label="Order of {{ $cat['name'] }}" style="width:80px;"></td>
                     <td><input type="checkbox" name="nav[{{ $cat['id'] }}]" value="1" aria-label="Show {{ $cat['name'] }} in the navbar" style="width:18px;height:18px;accent-color:#111;" @checked($cat['nav_section'])></td>
                     <td><input type="checkbox" name="bar[{{ $cat['id'] }}]" value="1" aria-label="Show {{ $cat['name'] }} in the category bar" style="width:18px;height:18px;accent-color:#111;" @checked($cat['show_in_bar'])></td>
                     <td style="padding-left:{{ 12 + $cat['depth'] * 20 }}px">

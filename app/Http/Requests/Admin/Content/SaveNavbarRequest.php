@@ -25,6 +25,8 @@ final class SaveNavbarRequest extends FormRequest
             'nav.*' => ['integer'],
             'bar' => ['nullable', 'array'],
             'bar.*' => ['integer'],
+            'order' => ['nullable', 'array'],
+            'order.*' => ['nullable', 'integer', 'min:0', 'max:99999'],
         ];
     }
 
@@ -35,10 +37,16 @@ final class SaveNavbarRequest extends FormRequest
             $names[(int) $id] = trim((string) $name);
         }
 
+        $orders = [];
+        foreach ((array) $this->input('order', []) as $id => $order) {
+            $orders[(int) $id] = (int) $order;
+        }
+
         return new NavbarSectionsPayload(
             names: $names,
             navIds: array_values(array_map('intval', array_keys((array) $this->input('nav', [])))),
             barIds: array_values(array_map('intval', array_keys((array) $this->input('bar', [])))),
+            orders: $orders,
         );
     }
 }

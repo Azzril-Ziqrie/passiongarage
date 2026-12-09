@@ -21,6 +21,7 @@ final readonly class FetchCategories
         try {
             return CategoryTree::flatten(DB::table('categories')
                 ->select(['id', 'parent_id', 'name', 'slug', 'nav_section', 'show_in_bar'])
+                ->orderBy('sort_order')
                 ->orderBy('id')
                 ->get()
                 ->map(static fn (object $row): array => (array) $row)
