@@ -74,10 +74,11 @@ return [
     */
 
     /*
-    | Folder hasil upload website. Kosong = public/ (lokal). Produksi: isi UPLOADS_PATH
-    | dengan path absolut di luar web root, mis. /home/uXXXX/passion-uploads
+    | Folder hasil upload website. Kosong = otomatis: produksi memakai folder passion-uploads
+    | satu tingkat di atas folder project (di luar public_html), lokal memakai public/.
+    | Isi UPLOADS_PATH (path absolut) hanya kalau mau lokasi lain
     */
-    'uploads_root' => env('UPLOADS_PATH') ?: public_path(),
+    'uploads_root' => env('UPLOADS_PATH') ?: null,
 
     'links' => [
         public_path('storage') => storage_path('app/public'),

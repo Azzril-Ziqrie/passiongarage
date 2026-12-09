@@ -47,17 +47,43 @@ if (! function_exists('sentenceCase')) {
     }
 }
 
-if (! function_exists('uploadPath')) {
+if (! function_exists('uploadRoot')) {
     /**
-     * Lokasi file hasil upload (foto produk, hero, blog, bukti bayar, dll).
-     * Default public/ (dev lokal). Di produksi isi UPLOADS_PATH di .env dengan folder
-     * DI LUAR web root & di luar folder git, supaya deploy tidak pernah menghapusnya.
+     * Folder induk hasil upload (foto produk, hero, blog, bukti bayar, dll):
+     *  1. UPLOADS_PATH di .env kalau diisi;
+     *  2. produksi: ../passion-uploads (satu tingkat di atas folder project = di luar public_html), dibuat otomatis
+     *     dan hanya dipakai kalau bisa ditulis;
+     *  3. selain itu public/ (lokal) — perilaku lama.
+     * Folder di luar repo tidak disentuh auto-deploy git, jadi upload tidak ikut terhapus.
      */
+    function uploadRoot(): string
+    {
+        static $cache = [];
+        $key = base_path();
+        if (isset($cache[$key])) {
+            return $cache[$key];
+        }
+
+        $configured = rtrim((string) config('filesystems.uploads_root'), '/\\');
+        if ($configured !== '') {
+            return $cache[$key] = $configured;
+        }
+        if (app()->isProduction()) {
+            $outside = dirname(base_path()).DIRECTORY_SEPARATOR.'passion-uploads';
+            if ((is_dir($outside) || @mkdir($outside, 0775, true)) && is_writable($outside)) {
+                return $cache[$key] = $outside;
+            }
+        }
+
+        return $cache[$key] = rtrim(public_path(), '/\\');
+    }
+}
+
+if (! function_exists('uploadPath')) {
+    /** Path absolut file upload dari path relatif web, mis. uploadPath('assets/images/products/x.jpg'). */
     function uploadPath(string $relative = ''): string
     {
-        $root = rtrim((string) config('filesystems.uploads_root'), '/\\');
-
-        return $relative === '' ? $root : $root.DIRECTORY_SEPARATOR.ltrim($relative, '/\\');
+        return $relative === '' ? uploadRoot() : uploadRoot().DIRECTORY_SEPARATOR.ltrim($relative, '/\\');
     }
 }
 
