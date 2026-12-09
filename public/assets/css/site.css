@@ -62,8 +62,8 @@ button{cursor:pointer;background:none;border:none}
 .brand-mark img{width:auto;height:26px}
 /* Teks putih di atas foto terang: dibantu bayangan halus + sedikit lebih tebal (scrim ada di .hero-slider::before). */
 .navbar--overlay:not(.is-solid):not(:has(.nav-mega:hover,.nav-mega:focus-within)) .menu-icon-wrap::before,.navbar--overlay:not(.is-solid):not(:has(.nav-mega:hover,.nav-mega:focus-within)) .nav-btn,.navbar--overlay:not(.is-solid):not(:has(.nav-mega:hover,.nav-mega:focus-within)) .search-form input{font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.45)}
-.navbar--overlay:not(.is-solid):not(:has(.nav-mega:hover,.nav-mega:focus-within)) .brand-mark{opacity:0;pointer-events:none}
-.navbar--overlay:not(.is-solid):not(:has(.nav-mega:hover,.nav-mega:focus-within)) .brand-mark img{filter:invert(1)}
+.navbar--overlay:not(.is-solid):not(:has(.nav-mega:hover,.nav-mega:focus-within)) .brand-mark{opacity:1;pointer-events:auto}
+.navbar--overlay:not(.is-solid):not(:has(.nav-mega:hover,.nav-mega:focus-within)) .brand-mark img{filter:invert(1) drop-shadow(0 1px 6px rgba(0,0,0,.45))}
 .menu-icon-wrap{display:flex;align-items:center;color:inherit}
 .menu-icon-wrap span{display:none}
 .menu-icon-wrap::before{content:'Menu';font-size:11px;font-weight:500;letter-spacing:.01em}

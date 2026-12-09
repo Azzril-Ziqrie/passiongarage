@@ -13,9 +13,10 @@ final readonly class CategoryPayload
         public string $slug,
         public bool $hasSize,
         public ?int $parentId = null,
+        public bool $navSection = false,
     ) {}
 
-    /** @return array{parent_id: ?int, name: string, slug: string, has_size: int} */
+    /** @return array{parent_id: ?int, name: string, slug: string, has_size: int, nav_section: int} */
     public function toArray(): array
     {
         return [
@@ -23,6 +24,7 @@ final readonly class CategoryPayload
             'name' => $this->name,
             'slug' => $this->slug,
             'has_size' => $this->hasSize ? 1 : 0,
+            'nav_section' => $this->navSection ? 1 : 0,
         ];
     }
 }

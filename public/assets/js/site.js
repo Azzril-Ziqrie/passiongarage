@@ -53,11 +53,6 @@
     var closeBtn = $('closeMenu');
     if (closeBtn) closeBtn.focus({ preventScroll: true });
   });
-  on('openSearchMobile', 'click', function () {
-    open('menuPanel');
-    var input = document.querySelector('#menuPanel .menu-search input[name="search"]');
-    if (input) input.focus({ preventScroll: true });
-  });
   on('closeMenu', 'click', function () {
     close('menuPanel');
     var toggle = $('menuToggle');
@@ -185,10 +180,9 @@
   (function () {
     var nav = document.querySelector('.navbar--overlay');
     if (!nav) return;
-    var hero = document.querySelector('.hero');
     var ticking = false;
     function update() {
-      var threshold = hero ? Math.max(hero.offsetHeight - nav.offsetHeight, 8) : 8;
+      var threshold = 8; // putih pekat begitu mulai di-scroll
       nav.classList.toggle('is-solid', window.scrollY > threshold);
       ticking = false;
     }

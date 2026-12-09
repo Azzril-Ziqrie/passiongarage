@@ -48,6 +48,7 @@ final class UpdateCategoryRequest extends CatalogFormRequest
             slug: $this->text('slug'),
             hasSize: $this->has('has_size'),
             parentId: (int) $this->input('parent_id', 0) ?: null,
+            navSection: $this->has('nav_section'),
         );
     }
 

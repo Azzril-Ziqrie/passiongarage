@@ -15,12 +15,12 @@ use Throwable;
  */
 final readonly class FetchCategories
 {
-    /** @return array<int, array{id: int, parent_id: ?int, name: string, slug: string, depth: int, path: string}> */
+    /** @return array<int, array{id: int, parent_id: ?int, name: string, slug: string, nav_section: int, show_in_bar: int, depth: int, path: string}> */
     public function handle(): array
     {
         try {
             return CategoryTree::flatten(DB::table('categories')
-                ->select(['id', 'parent_id', 'name', 'slug'])
+                ->select(['id', 'parent_id', 'name', 'slug', 'nav_section', 'show_in_bar'])
                 ->orderBy('id')
                 ->get()
                 ->map(static fn (object $row): array => (array) $row)

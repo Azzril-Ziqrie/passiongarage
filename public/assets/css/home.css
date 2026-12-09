@@ -64,10 +64,10 @@ body.home{
 @media(max-width:700px){body.home{--home-text:13px}}
 @media(min-width:900px){body.home{--home-gap:12px}}
 
-.home-main{padding-top:calc(var(--nav-h) + var(--announce-h))}
+.home-main{padding-top:var(--announce-h)} /* banner mulai dari atas; header transparan menumpang di atasnya */
 
 /* ── navbar: Menu (tiga garis) di ujung kiri, logo di tengah, Search/Cart di kanan ── */
-body.home .navbar{border-bottom:1px solid var(--line)}
+body.home .navbar.is-solid{border-bottom:1px solid var(--line)}
 body.home .nav-left{margin-left:0}
 body.home .menu-icon-wrap{justify-content:center;width:44px;height:44px;margin-left:-12px;transition:transform .12s ease-out}
 body.home .menu-icon-wrap::before{content:'';display:block;width:20px;height:1px;background:currentColor;box-shadow:0 -6px 0 currentColor,0 6px 0 currentColor;font-size:0;transition:opacity .2s}
@@ -89,7 +89,7 @@ body.home .brand-mark img{height:34px}
 .hero-slide--video{background:#111 url(../video/hero-poster.jpg) center/cover no-repeat}
 @media(max-width:768px){.hero-slide--video{background-image:url(../video/hero-mobile-poster.jpg)}}
 @media(prefers-reduced-motion:reduce){.hero-slide{transition:opacity .3s linear}}
-@media(min-width:900px){.hero{height:calc(100svh - var(--nav-h) - var(--announce-h));min-height:520px}}
+@media(min-width:900px){.hero{height:calc(100svh - var(--announce-h));min-height:520px}}
 
 /* "Shop now": di atas video, pojok kanan bawah. Gradasi tipis di dasar video + bayangan halus menjaga teks putih
    tetap terbaca di atas frame terang (vibrancy: sedikit lebih tebal, tracking sedikit lebih lebar). */
@@ -293,3 +293,10 @@ a.announce__msg:hover{text-decoration:underline;text-underline-offset:3px}
 }
   .announce--marquee .announce__group[aria-hidden]{display:none}
 }
+
+/* ── tulisan berjalan "PASSION GARAGE" di bawah banner ── */
+.brand-ticker{overflow:hidden;padding:clamp(18px,2.4vw,30px) 0;white-space:nowrap}
+.brand-ticker__track{display:flex;width:max-content;animation:brand-ticker 60s linear infinite}
+.brand-ticker__track span{padding:0 clamp(18px,2.6vw,36px);font-size:var(--home-text);font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+@keyframes brand-ticker{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.brand-ticker__track{animation:none}}

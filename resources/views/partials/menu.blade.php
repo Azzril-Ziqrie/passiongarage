@@ -4,17 +4,11 @@
     <button type="button" class="panel-close menu-close" id="closeMenu" aria-label="Close menu"></button>
   </div>
   <div class="menu-body">
-    <form class="menu-search" action="{{ $ctx['searchAction'] }}" method="GET" role="search">
-      @if ($ctx['category'] !== '')<input type="hidden" name="category" value="{{ $ctx['category'] }}">@endif
-      <input type="text" name="search" placeholder="Search" value="{{ $ctx['search'] }}" aria-label="Search products">
-      <button type="submit" aria-label="Search">&#8594;</button>
-    </form>
-
-    {{-- sama dengan navbar desktop: Shop all + section (PGMerch, Vintage) --}}
+    {{-- sama dengan navbar desktop: Shop all + kategori yang ditandai 'Show in navbar' di dashboard --}}
     <nav class="menu-nav">
       <a href="{{ url('shop') }}">Shop all</a>
       @foreach ($ctx['categories'] as $section)
-        @continue(!in_array($section['slug'], \App\Support\CategoryTree::NAV_SECTIONS, true))
+        @continue(empty($section['nav_section']))
         @php $below = \App\Support\CategoryTree::descendants($ctx['categories'], (int) $section['id']); @endphp
         @if ($below)
           <div class="dropdown">

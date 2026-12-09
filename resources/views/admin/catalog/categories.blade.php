@@ -370,7 +370,15 @@
                   @endif
                 @endforeach
               </select>
-              <span class="form-hint">Choose PGMerch or Vintage to make a sub category, or a sub category to add a category inside it.</span>
+              <span class="form-hint">Choose a navbar section (e.g. Merch or Vintage) to make a sub category, or a sub category to add a category inside it.</span>
+            </div>
+
+
+            <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+              <input type="checkbox" id="nav_section" name="nav_section" value="1" style="width:18px;height:18px;cursor:pointer;accent-color:#111;">
+              <label class="form-label" for="nav_section" style="margin-bottom:0;cursor:pointer;text-transform:none;font-size:13px;">
+                Show as its own menu in the navbar
+              </label>
             </div>
 
             <div class="form-group" style="display:flex;align-items:center;gap:8px;">
@@ -397,13 +405,14 @@
                   <th>Name</th>
                   <th>Slug</th>
                   <th>Has Size?</th>
+                  <th>In Navbar?</th>
                   <th>Created At</th>
                   <th>Action</th>
                 </tr>
               </thead>
               <tbody>
                 @if ($categories === [])
-                  <tr><td colspan="6">No categories found.</td></tr>
+                  <tr><td colspan="7">No categories found.</td></tr>
                 @else
                   @foreach ($categories as $cat)
                     <tr>
@@ -412,6 +421,13 @@
                       <td>{{ $cat['slug'] }}</td>
                       <td>
                         @if ($cat['has_size'])
+                          <span class="badge yes">Yes</span>
+                        @else
+                          <span class="badge no">No</span>
+                        @endif
+                      </td>
+                      <td>
+                        @if ($cat['nav_section'])
                           <span class="badge yes">Yes</span>
                         @else
                           <span class="badge no">No</span>
@@ -427,6 +443,7 @@
                           data-slug="{{ $cat['slug'] }}"
                           data-parent="{{ $cat['parent_id'] }}"
                           data-has-size="{{ $cat['has_size'] ? '1' : '0' }}"
+                          data-nav-section="{{ $cat['nav_section'] ? '1' : '0' }}"
                         >Edit</button>
                         <form action="{{ url('admin/dashboard-categories/delete') }}" method="POST" class="inline-form js-delete-category"
                               data-name="{{ $cat['name'] }}">
@@ -480,7 +497,15 @@
                   @endif
                 @endforeach
               </select>
-              <span class="form-hint">Choose PGMerch or Vintage to make a sub category, or a sub category to add a category inside it.</span>
+              <span class="form-hint">Choose a navbar section (e.g. Merch or Vintage) to make a sub category, or a sub category to add a category inside it.</span>
+            </div>
+
+
+            <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+              <input type="checkbox" id="edit_nav_section" name="nav_section" value="1" style="width:18px;height:18px;cursor:pointer;accent-color:#111;">
+              <label class="form-label" for="edit_nav_section" style="margin-bottom:0;cursor:pointer;text-transform:none;font-size:13px;">
+                Show as its own menu in the navbar
+              </label>
             </div>
 
           <div class="form-group" style="display:flex;align-items:center;gap:8px;">
@@ -519,6 +544,7 @@
       const editName    = document.getElementById('edit_name');
       const editSlug    = document.getElementById('edit_slug');
       const editHasSize = document.getElementById('edit_has_size');
+      const editNavSection = document.getElementById('edit_nav_section');
 
       document.querySelectorAll('.js-edit-category').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -527,6 +553,7 @@
           editSlug.value = btn.dataset.slug;
           document.getElementById('edit_parent_id').value = btn.dataset.parent;
           if (editHasSize) editHasSize.checked = btn.dataset.hasSize === '1';
+          if (editNavSection) editNavSection.checked = btn.dataset.navSection === '1';
           editModal.classList.add('open');
         });
       });

@@ -10,11 +10,11 @@ use App\Support\CategoryTree;
 /** Semua kategori untuk tabel "Existing Categories", urutan pohon (induk diikuti anaknya). */
 final readonly class FetchAdminCategories
 {
-    /** @return list<array{id: int, parent_id: ?int, name: string, slug: string, has_size: bool, created_at: string, depth: int, path: string}> */
+    /** @return list<array{id: int, parent_id: ?int, name: string, slug: string, has_size: bool, nav_section: bool, show_in_bar: bool, created_at: string, depth: int, path: string}> */
     public function handle(): array
     {
         return CategoryTree::flatten(Category::query()->toBase()
-            ->select(['id', 'parent_id', 'name', 'slug', 'has_size', 'created_at'])
+            ->select(['id', 'parent_id', 'name', 'slug', 'has_size', 'nav_section', 'show_in_bar', 'created_at'])
             ->orderBy('id')
             ->get()
             ->map(static fn (object $row): array => [
@@ -23,6 +23,8 @@ final readonly class FetchAdminCategories
                 'name' => (string) $row->name,
                 'slug' => (string) $row->slug,
                 'has_size' => (int) $row->has_size === 1,
+                'nav_section' => (int) $row->nav_section === 1,
+                'show_in_bar' => (int) $row->show_in_bar === 1,
                 'created_at' => (string) $row->created_at,
             ])
             ->all());

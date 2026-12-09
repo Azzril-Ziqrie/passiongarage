@@ -83,8 +83,13 @@
 .pdp-buy .btn:disabled{background:var(--pdp-tile);border-color:var(--pdp-tile);color:var(--mute)}
 
 /* informasi: selalu terbuka, tanpa dropdown */
-.pdp-more{margin-top:36px}
-.pdp-more__title{margin:0 0 4px;font-size:12px;font-weight:400;letter-spacing:.05em}
+.pdp-more{margin-top:28px;border-top:1px solid var(--line)}
+.pdp-acc{border-bottom:1px solid var(--line)}
+.pdp-acc summary{display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;list-style:none}
+.pdp-acc summary::-webkit-details-marker{display:none}
+.pdp-acc summary::after{content:'+';font-size:16px;font-weight:300;line-height:1}
+.pdp-acc[open] summary::after{content:'\2212'}
+.pdp-acc .pdp-body{padding:0 0 18px}
 .pdp-body{padding:8px 0 4px;font-size:12px;line-height:1.75;color:var(--ink-2)}
 .pdp-body p+p{margin-top:14px}
 .pdp-body strong{color:var(--ink);font-weight:500}
@@ -202,26 +207,33 @@
         <div class="pdp-field"><span class="pdp-soldout">Sold out</span></div>
       @endif
 
-      @if (trim((string) $product['description']) !== '')
-        <p class="pdp-desc">{!! nl2br(e($product['description'])) !!}</p>
-      @endif
-
       <div class="pdp-buy">
         <button type="button" class="btn btn--solid btn--block" id="addToCartBtn" @disabled($isSoldOut)>
           <span class="cart-btn__label">{{ $isSoldOut ? 'Sold out' : 'Add to cart' }}</span>
         </button>
       </div>
 
-      <section class="pdp-more" aria-labelledby="pdpInfoTitle">
-        <h2 class="pdp-more__title" id="pdpInfoTitle">Information</h2>
-        <div class="pdp-body">
-          @if (!empty($product['composition']))<p><strong>Materials</strong><br>{{ $product['composition'] }}</p>@endif
-          @if (!empty($product['care']))<p><strong>Care</strong><br>{{ $product['care'] }}</p>@endif
-          @if (!empty($product['size_chart_image']))
-            <p><button type="button" class="pdp-linkbtn" id="btn-size-chart">Size guide</button></p>
-          @endif
-          <p><strong>Shipping &amp; returns</strong><br>Shipping is calculated at checkout. Orders are prepared within 1–2 working days after payment confirmation. All sales are final, unless the item received is defective or incorrect. <a href="{{ url('shipping') }}">Read full policy</a></p>
-        </div>
+      {{-- buka/tutup supaya tidak terlalu panjang; tertutup secara default --}}
+      <section class="pdp-more" aria-label="Product information">
+        @if (trim((string) $product['description']) !== '' || !empty($product['composition']) || !empty($product['care']))
+        <details class="pdp-acc">
+          <summary>Description</summary>
+          <div class="pdp-body">
+            @if (trim((string) $product['description']) !== '')<p>{!! nl2br(e($product['description'])) !!}</p>@endif
+            @if (!empty($product['composition']))<p><strong>Materials</strong><br>{{ $product['composition'] }}</p>@endif
+            @if (!empty($product['care']))<p>{{ $product['care'] }}</p>@endif
+          </div>
+        </details>
+        @endif
+        <details class="pdp-acc">
+          <summary>Shipping &amp; returns</summary>
+          <div class="pdp-body">
+            @if (!empty($product['size_chart_image']))
+              <p><button type="button" class="pdp-linkbtn" id="btn-size-chart">Size guide</button></p>
+            @endif
+            <p>Shipping is calculated at checkout. Orders are prepared within 1–2 working days after payment confirmation. All sales are final, unless the item received is defective or incorrect. <a href="{{ url('shipping') }}">Read full policy</a></p>
+          </div>
+        </details>
       </section>
     </div>
   </div>

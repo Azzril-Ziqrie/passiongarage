@@ -6,7 +6,7 @@
     'css'          => ['assets/css/home.css'],
     'currencyGate' => $gate,
     'bodyClass'    => 'home' . ($announce ? ' has-announce' : ''),
-    'overlay'      => false,
+    'overlay'      => true,  // header transparan di atas banner, solid setelah scroll
     'searchAction' => url('/'),
     'categoryBase' => url('/'),
     'search'       => $search,
@@ -99,19 +99,23 @@
         show();
       })();
       </script>
-      @if (!$isFiltered)
-      <a href="{{ url('shop') }}" class="hero-cta link-u">Shop now</a>
-      @endif
     </section>
 
     @if ($journal)
       @include('partials.home_journal', ['journal' => $journal])
     @endif
 
+    {{-- tulisan berjalan di bawah banner --}}
+    <div class="brand-ticker" aria-hidden="true">
+      <div class="brand-ticker__track">
+        @for ($i = 0; $i < 24; $i++)<span>PASSION GARAGE</span>@endfor
+      </div>
+    </div>
+
     <div class="category-bar">
       <nav class="category-nav" aria-label="Categories">
-        <a href="{{ url('/') }}/#products" class="{{ !$isFiltered ? 'active' : '' }}">All</a>
-        @foreach ($categories as $cat)
+        <a href="{{ url('/') }}/#products" class="{{ !$isFiltered ? 'active' : '' }}">Shop all</a>
+        @foreach (array_filter($categories, static fn (array $c): bool => !empty($c['show_in_bar'])) as $cat)
           <a href="{{ url('/') }}/?category={{ urlencode((string) $cat['slug']) }}#products" class="{{ $category === (string) $cat['slug'] ? 'active' : '' }}">{{ sentenceCase((string) $cat['name']) }}</a>
         @endforeach
       </nav>

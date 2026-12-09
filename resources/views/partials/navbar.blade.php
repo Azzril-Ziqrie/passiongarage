@@ -8,12 +8,11 @@
 <header class="navbar{{ $ctx['overlay'] ? ' navbar--overlay' : ' is-solid' }}">
   <div class="nav-left">
     <button class="menu-icon-wrap" id="menuToggle" aria-label="Open menu"><span></span><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
-    <button type="button" class="nav-icon-btn" id="openSearchMobile" aria-label="Search"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/></svg></button>
     {{-- desktop: link langsung menggantikan tombol Menu; arahkan kursor ke section untuk sub kategorinya --}}
     <nav class="nav-links" aria-label="Primary">
       <a class="nav-btn" href="{{ url('shop') }}">Shop all</a>
       @foreach ($ctx['categories'] as $section)
-        @continue(!in_array($section['slug'], \App\Support\CategoryTree::NAV_SECTIONS, true))
+        @continue(empty($section['nav_section']))
         @php $below = \App\Support\CategoryTree::descendants($ctx['categories'], (int) $section['id']); @endphp
         @php
           // satu kolom per sub kategori, berisi kategori di bawahnya

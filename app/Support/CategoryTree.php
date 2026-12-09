@@ -5,15 +5,12 @@ declare(strict_types=1);
 namespace App\Support;
 
 /**
- * Kategori bertingkat: section (mis. PGMerch, Vintage) → sub kategori → kategori.
+ * Kategori bertingkat: section navbar (kategori dengan nav_section = 1) → sub kategori → kategori.
  * Semua fungsi menerima daftar datar berisi minimal id dan parent_id.
  */
 final class CategoryTree
 {
     public const MAX_DEPTH = 3;
-
-    /** Slug section yang punya menu sendiri di navbar. */
-    public const NAV_SECTIONS = ['pgmerch', 'vintage'];
 
     /**
      * Urutan pohon (induk diikuti anak-anaknya); tiap baris diberi depth (0 = teratas) dan path "Induk › Anak".
