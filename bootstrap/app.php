@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Middleware\AdminAuthenticate;
 use App\Http\Middleware\AutoMigrate;
+use App\Http\Middleware\ClearStaleRouteCache;
 use App\Http\Middleware\LegacyPhpRedirect;
 use App\Http\Middleware\SiteGate;
 use Illuminate\Foundation\Application;
@@ -21,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(LegacyPhpRedirect::class);
         // Migrasi otomatis setelah deploy (hosting tanpa SSH); lihat AutoMigrate.
         $middleware->prepend(AutoMigrate::class);
+        // Cache route basi dihapus otomatis setelah deploy.
+        $middleware->prepend(ClearStaleRouteCache::class);
 
         $middleware->alias([
             'site.gate' => SiteGate::class,           // password gate storefront (dulu includes/site_gate.php)
