@@ -190,7 +190,9 @@ final readonly class MailService
             $orderNumber = htmlspecialchars((string) ($order['order_number'] ?? ''), ENT_QUOTES, 'UTF-8');
             $fullName = htmlspecialchars((string) ($order['full_name'] ?? 'Customer'), ENT_QUOTES, 'UTF-8');
             $subtotal = $this->formatMoney($order['subtotal'] ?? 0, (string) ($order['currency'] ?? 'USD'));
-            $shipping = $this->formatMoney($order['shipping_cost'] ?? 0, (string) ($order['currency'] ?? 'USD'));
+            $shipping = ($order['courier_code'] ?? '') === ShippingService::BILLED_LATER_COURIER
+                ? ShippingService::BILLED_LATER_LABEL
+                : $this->formatMoney($order['shipping_cost'] ?? 0, (string) ($order['currency'] ?? 'USD'));
             $grandTotal = $this->formatMoney($order['grand_total'] ?? 0, (string) ($order['currency'] ?? 'USD'));
             $discountRow = '';
             $orderDiscount = PromoRules::orderDiscount($order);

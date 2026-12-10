@@ -287,7 +287,7 @@
                 </tr>
                 <tr>
                   <td class="label">Shipping</td>
-                  <td class="text-right">{!! $money((float) ($order['shipping_cost'] ?? 0)) !!}</td>
+                  <td class="text-right">{!! ($order['courier_code'] ?? '') === \App\Services\ShippingService::BILLED_LATER_COURIER ? e(\App\Services\ShippingService::BILLED_LATER_LABEL) : $money((float) ($order['shipping_cost'] ?? 0)) !!}</td>
                 </tr>
 @if ($discount !== null)
 <tr>

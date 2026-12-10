@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-/** Kurir untuk link pembayaran: DHL / POS = internasional (PayPal, USD); JNE / J&T / Paxel = lokal (Kasera, IDR). */
+/** Kurir untuk link pembayaran: DHL = internasional (PayPal, USD); Paxel = lokal (Kasera, IDR). */
 final class ShippingCarriers
 {
     public const INTERNATIONAL = ['dhl' => 'DHL', 'pos' => 'POS Indonesia'];
 
     public const LOCAL = ['jne' => 'JNE', 'jnt' => 'J&T', 'paxel' => 'Paxel'];
 
+    /** Kurir yang bisa dipilih untuk invoice baru. Sisanya hanya dikenali untuk invoice lama. */
+    public const OFFERED = ['dhl', 'paxel'];
+
     /** @return list<string> */
     public static function codes(): array
     {
-        return array_keys(self::INTERNATIONAL + self::LOCAL);
+        return self::OFFERED;
     }
 
     public static function isLocal(?string $code): bool

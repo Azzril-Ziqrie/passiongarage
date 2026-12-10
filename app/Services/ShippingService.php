@@ -68,10 +68,15 @@ final readonly class ShippingService
 
     /* ── Internasional (tarif RajaOngkir; daftar negara lokal supaya kode ISO tetap tersimpan) ── */
 
-    /** Kurir yang mendukung ongkir internasional di RajaOngkir (kode => label). */
+    /** Kurir yang ongkirnya tidak dihitung di checkout: admin menagih lewat invoice (/admin/payments). */
+    public const BILLED_LATER_COURIER = 'dhl';
+
+    public const BILLED_LATER_LABEL = 'Billed later by invoice';
+
+    /** Kurir internasional di checkout (kode => label). POS dihitung RajaOngkir, DHL ditagih belakangan. */
     public function intlCouriers(): array
     {
-        return ['pos' => 'POS Indonesia', 'jne' => 'JNE', 'tiki' => 'TIKI'];
+        return ['pos' => 'POS Indonesia', self::BILLED_LATER_COURIER => 'DHL'];
     }
 
     /** Kode ISO => nama negara (config/intl_countries.php). Indonesia tidak ada: pakai mode Domestic. */
@@ -125,6 +130,12 @@ final readonly class ShippingService
         $country = $this->intlFindCountry($countryCode);
         if (! isset($this->intlCouriers()[$courier]) || $country === null || $weightGram <= 0) {
             return null;
+        }
+        if ($courier === self::BILLED_LATER_COURIER) {
+            return [[
+                'service' => 'DHL', 'code' => $courier, 'description' => '', 'cost' => 0.0,
+                'currency' => self::BASE_CURRENCY, 'etd' => '', 'billed_later' => true,
+            ]];
         }
 
         $destinationId = $this->rajaOngkirCountryId(self::RAJAONGKIR_COUNTRY_NAMES[$country['code']] ?? $country['name']);

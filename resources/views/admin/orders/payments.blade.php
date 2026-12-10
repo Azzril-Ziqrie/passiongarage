@@ -70,7 +70,7 @@
   <main class="wrap">
     <section class="head">
       <h1 class="title">Invoices &amp; payment links</h1>
-      <p class="sub">Create an invoice with a payment link and send it to the customer. International carriers (DHL, POS) pay with PayPal in USD; local carriers (JNE, J&amp;T, Paxel) pay with Kasera in IDR.</p>
+      <p class="sub">Create an invoice with a payment link and send it to the customer. International (DHL) pays with PayPal in USD; domestic (Paxel) pays with Kasera in IDR.</p>
     </section>
 
     @if ($error !== '')<div class="notice error">{{ $error }}</div>@endif
@@ -134,12 +134,8 @@
           <div class="field">
             <label for="shipping">Shipping</label>
             <select id="shipping" name="shipping">
-              @foreach (\App\Support\ShippingCarriers::INTERNATIONAL as $code => $name)
-                <option value="{{ $code }}" {{ ($form['shipping'] ?? 'dhl') === $code ? 'selected' : '' }}>{{ $name }} — international (PayPal, charged in USD)</option>
-              @endforeach
-              @foreach (\App\Support\ShippingCarriers::LOCAL as $code => $name)
-                <option value="{{ $code }}" {{ ($form['shipping'] ?? '') === $code ? 'selected' : '' }}>{{ $name }} — domestic (Kasera, charged in IDR)</option>
-              @endforeach
+              <option value="dhl" {{ ($form['shipping'] ?? 'dhl') === 'dhl' ? 'selected' : '' }}>DHL — international (PayPal, charged in USD)</option>
+              <option value="paxel" {{ ($form['shipping'] ?? '') === 'paxel' ? 'selected' : '' }}>Paxel — domestic (Kasera, charged in IDR)</option>
             </select>
           </div>
           <div class="grid">

@@ -65,6 +65,16 @@ final class LaunchFixesTest extends TestCase
         app(ValidateCheckoutStock::class)->handle([$line, $line]);
     }
 
+    public function test_dhl_shipping_is_billed_later(): void
+    {
+        Http::fake();
+        $shipping = app(\App\Actions\Checkout\ComputeServerShippingCost::class);
+
+        $this->assertSame(0.0, $shipping->handle('international', 'JP', 'dhl', 'DHL', 500));
+        $this->assertNull($shipping->handle('international', 'JP', 'jne', 'EMS', 500));
+        Http::assertNothingSent();
+    }
+
     public function test_international_shipping_uses_rajaongkir_rates(): void
     {
         Cache::flush();

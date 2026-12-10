@@ -293,14 +293,6 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
 
         @else
         <p class="sec-sub">All transactions are secure and encrypted.</p>
-        <form id="payerForm" class="payer-form" autocomplete="on" novalidate>
-          <input type="hidden" name="save_payer" value="1">
-          <p class="field-hint" style="margin:0 0 10px">Payer details (optional)</p>
-          {!! $ckField('payer_name', 'Name', (string) $payOrder['payer_name'], ['autocomplete' => 'name']) !!}
-          {!! $ckField('payer_email', 'Email', (string) $payOrder['payer_email'], ['type' => 'email', 'autocomplete' => 'email']) !!}
-          {!! $ckField('payer_phone', 'Phone', (string) $payOrder['payer_phone'], ['type' => 'tel', 'autocomplete' => 'tel']) !!}
-          <div class="copy-status" id="payerStatus"></div>
-        </form>
         @if ($kaseraEnabled && $payCurrency !== 'IDR')
           <p class="field-hint" style="margin:-4px 0 14px">QRIS, Virtual Account and e-wallets settle in Indonesian Rupiah: <strong>{{ ddFormatMoney((float) $kAmountIdr, 'IDR') }}</strong> (1 USD = {{ ddFormatMoney($rateFromIdr, 'IDR') }}).</p>
         @endif
@@ -542,7 +534,7 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
         @endforeach
         <div class="totals-block">
           <div class="total-row"><span>Subtotal</span><span>{{ ddFormatMoney((float) $payOrder['subtotal'], $payCurrency) }}</span></div>
-          <div class="total-row"><span>Shipping</span><span>{{ ddFormatMoney((float) $payOrder['shipping_cost'], $payCurrency) }}</span></div>
+          <div class="total-row"><span>Shipping</span><span>{{ ($payOrder['courier_code'] ?? '') === \App\Services\ShippingService::BILLED_LATER_COURIER ? \App\Services\ShippingService::BILLED_LATER_LABEL : ddFormatMoney((float) $payOrder['shipping_cost'], $payCurrency) }}</span></div>
           @if ((float) ($payOrder['discount_amount'] ?? 0) > 0)
             <div class="total-row"><span>Discount{{ !empty($payOrder['promo_code']) ? ' (' . $payOrder['promo_code'] . ')' : '' }}</span><span>−{{ ddFormatMoney((float) $payOrder['discount_amount'], $payCurrency) }}</span></div>
           @endif
@@ -611,24 +603,6 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
   (function () {
     'use strict';
     const ORDER_NUMBER = {!! json_encode($payOrder['order_number']) !!};
-
-    /* Detail pembayar (opsional): tersimpan otomatis saat field berubah */
-    const payerForm = document.getElementById('payerForm');
-    if (payerForm) {
-      const payerStatus = document.getElementById('payerStatus');
-      payerForm.addEventListener('submit', e => e.preventDefault());
-      payerForm.addEventListener('change', async () => {
-        try {
-          const res = await fetch('checkout.php?order=' + encodeURIComponent(ORDER_NUMBER), {
-            method: 'POST', body: new FormData(payerForm)
-          });
-          const data = await res.json();
-          payerStatus.textContent = data.ok ? 'Saved' : (data.error || 'Could not save.');
-        } catch (err) {
-          payerStatus.textContent = 'Could not save.';
-        }
-      });
-    }
 
     /* Tombol submit dinonaktifkan setelah klik (cegah order ganda) & di-reset saat kembali dari bfcache */
     document.querySelectorAll('form[data-pay]').forEach(f => {
@@ -882,7 +856,9 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
       // Belum ada layanan kurir dipilih → tampilkan petunjuk, bukan "RP 0"
       const hasService = courierServiceInput.value !== '';
       const isFree     = hasService && shippingConverted === 0 && freeShippingApplies();
-      shippingDisplay.textContent   = isFree ? 'Free' : (hasService ? formatCurrencyJS(shippingConverted) : 'Enter shipping address');
+      const billedLater = hasService && courierCodeInput.value === @json(\App\Services\ShippingService::BILLED_LATER_COURIER);
+      shippingDisplay.textContent   = billedLater ? @json(\App\Services\ShippingService::BILLED_LATER_LABEL)
+        : (isFree ? 'Free' : (hasService ? formatCurrencyJS(shippingConverted) : 'Enter shipping address'));
       shippingDisplay.style.color   = hasService ? '' : 'var(--muted)';
       grandTotalDisplay.textContent = formatCurrencyJS(total);
       heroGrandTotal.textContent    = formatCurrencyJS(total);
@@ -1123,12 +1099,14 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
         const freeEligible = freeShippingApplies();
         rows.forEach((row, idx) => {
           const courierIdr = Number(row.cost || 0);
-          const isFree     = freeEligible && courierIdr <= cheapestIdr;
+          const isFree     = !row.billed_later && freeEligible && courierIdr <= cheapestIdr;
           const costIdr    = isFree ? 0 : courierIdr;           // gratis ongkir: yang ditagih 0
           const costShown  = convertFromIdr(costIdr);
-          const priceHtml  = isFree
-            ? `<s style="color:var(--muted)">${formatCurrencyJS(convertFromIdr(courierIdr))}</s> Free`
-            : formatCurrencyJS(costShown);
+          const priceHtml  = row.billed_later
+            ? 'Pay for your items now. We will send you a separate invoice for the shipping cost.'
+            : isFree
+              ? `<s style="color:var(--muted)">${formatCurrencyJS(convertFromIdr(courierIdr))}</s> Free`
+              : formatCurrencyJS(costShown);
           const service  = row.service || 'Service';
           const etdText  = row.etd ? `<div class="shipping-service-etd">ETD: ${row.etd}</div>` : '';
           const wrapper  = document.createElement('label');
