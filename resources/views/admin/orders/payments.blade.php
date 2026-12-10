@@ -117,8 +117,10 @@
           @if ($payable && !$curPaxel)
             <div id="paypal-button-container"></div>
             <div id="paypal-status" class="muted" style="color:#d70015"></div>
-          @else
+          @elseif ($current['status'] === 'paid')
             <div class="notice success" style="margin:0">Paid{{ $current['paid_at'] ? ' on ' . date('d M Y H:i', strtotime((string) $current['paid_at'])) : '' }}.</div>
+          @else
+            <div class="notice" style="margin:0">Waiting for the customer to pay.</div>
           @endif
           <p style="margin:16px 0 0"><a class="btn-secondary" href="{{ url('admin/payments') }}">New payment</a></p>
         </div>
