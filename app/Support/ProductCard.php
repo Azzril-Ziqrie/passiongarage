@@ -35,7 +35,8 @@ final readonly class ProductCard
 
         $html = '<a class="product-card reveal'.($soldOut ? ' is-sold-out' : '').'" href="'.esc($link).'"><div class="product-tile">';
         $html .= $badges !== '' ? '<div class="product-badges">'.$badges.'</div>' : '';
-        $html .= '<img src="'.esc($product['thumbnail']).'" alt="'.esc($name).'" loading="lazy" decoding="async">';
+        $thumbnail = (string) ($product['thumbnail'] ?? '') ?: asset('assets/images/placeholder.png');
+        $html .= '<img src="'.esc($thumbnail).'" alt="'.esc($name).'" loading="lazy" decoding="async">';
         if (! empty($product['hover_image'])) {
             $html .= '<img class="alt" src="'.esc($product['hover_image']).'" alt="" loading="lazy" decoding="async">';
         }

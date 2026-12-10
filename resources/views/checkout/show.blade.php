@@ -23,6 +23,15 @@
             . (!empty($o['required']) ? ' required' : '') . '></div>';
     };
 
+    // Rupiah ditampilkan bila pengunjung memilih IDR atau order dikirim ke Indonesia. Order tetap disimpan dalam USD.
+    $prefersIdr = ddDisplayCurrency() === 'IDR';
+    $showIdr = $payOrder
+        ? $payCurrency !== 'IDR' && ($prefersIdr || strtoupper((string) ($payOrder['country_code'] ?? '')) === 'ID')
+        : $prefersIdr || ($form['shipping_mode'] ?? 'domestic') === 'domestic';
+    $money = static fn (float $amount, string $cur): string => $showIdr
+        ? ddFormatMoney(round($amount * (float) $rateFromIdr), 'IDR')
+        : ddFormatMoney($amount, $cur);
+
     /** Logo bank dari public/assets/banks/<kode>.(svg|png|webp), atau wordmark teks. (dulu bankLogoHtml()) */
     $bankLogo = static function (string $code, string $label): string {
         foreach (['svg', 'png', 'webp'] as $ext) {
@@ -260,7 +269,7 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
               <div><span class="field-hint">Amount to pay</span><br><strong>{{ ddFormatMoney((float) $kAmountIdr, 'IDR') }}</strong></div>
               <button type="button" class="btn btn--sm" data-copy="{{ (int) $kAmountIdr }}">Copy</button>
             </div>
-            @if ($payCurrency !== 'IDR')
+            @if ($payCurrency !== 'IDR' && !$showIdr)
               <p class="field-hint" style="margin:-4px 0 14px">Your order total of {{ ddFormatMoney((float) $payOrder['grand_total'], $payCurrency) }} is settled in Indonesian Rupiah by this bank / QRIS payment method (1 USD = {{ ddFormatMoney($rateFromIdr, 'IDR') }}).</p>
             @endif
             @if ($kIsQris)
@@ -293,7 +302,7 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
 
         @else
         <p class="sec-sub">All transactions are secure and encrypted.</p>
-        @if ($kaseraEnabled && $payCurrency !== 'IDR')
+        @if ($kaseraEnabled && $payCurrency !== 'IDR' && !$showIdr)
           <p class="field-hint" style="margin:-4px 0 14px">QRIS, Virtual Account and e-wallets settle in Indonesian Rupiah: <strong>{{ ddFormatMoney((float) $kAmountIdr, 'IDR') }}</strong> (1 USD = {{ ddFormatMoney($rateFromIdr, 'IDR') }}).</p>
         @endif
         <div class="pay-list">
@@ -361,7 +370,7 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
             <div class="pay-panel">
               <p class="pay-note">
                 Pay securely with PayPal or a credit/debit card.
-                @if ($payCurrency === 'IDR')PayPal does not support IDR, so you will be charged <strong>${{ $payCharge['value'] }} USD</strong>.@endif
+                @if ($payCurrency === 'IDR' || $showIdr)PayPal does not support IDR, so you will be charged <strong>${{ $payCharge['value'] }} USD</strong>.@endif
               </p>
               <div id="paypal-button-container"></div>
               <div class="copy-status" id="paypal-status" style="color:var(--err)"></div>
@@ -503,10 +512,10 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
       @php
         // Ringkasan collapsible di mobile: total selalu terlihat di bar, detail produk dibuka dengan sekali tap.
         $sumHasToggle = $payOrder || !empty($cartItems);
-        $sumCur   = $payOrder ? $payCurrency : $currency;
+        $sumCur   = $showIdr ? 'IDR' : ($payOrder ? $payCurrency : $currency);
         $sumTotal = $payOrder
-            ? ddFormatMoney((float) $payOrder['grand_total'], $payCurrency)
-            : ddFormatMoney($grandTotal, $currency);
+            ? $money((float) $payOrder['grand_total'], $payCurrency)
+            : $money((float) $grandTotal, $currency);
       @endphp
       @if ($sumHasToggle)
       <button type="button" class="summary-toggle" id="summaryToggle" aria-expanded="false" aria-controls="summaryBody">
@@ -529,16 +538,16 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
               <div class="co-item-name">{{ (string) $pi['product_name'] }}</div>
               @if (!empty($pi['size_name']))<div class="co-item-meta">{{ (string) $pi['size_name'] }}</div>@endif
             </div>
-            <div class="co-item-price">{{ ddFormatMoney((float) $pi['line_total'], $payCurrency) }}</div>
+            <div class="co-item-price">{{ $money((float) $pi['line_total'], $payCurrency) }}</div>
           </div>
         @endforeach
         <div class="totals-block">
-          <div class="total-row"><span>Subtotal</span><span>{{ ddFormatMoney((float) $payOrder['subtotal'], $payCurrency) }}</span></div>
-          <div class="total-row"><span>Shipping</span><span>{{ ($payOrder['courier_code'] ?? '') === \App\Services\ShippingService::BILLED_LATER_COURIER ? \App\Services\ShippingService::BILLED_LATER_LABEL : ddFormatMoney((float) $payOrder['shipping_cost'], $payCurrency) }}</span></div>
+          <div class="total-row"><span>Subtotal</span><span>{{ $money((float) $payOrder['subtotal'], $payCurrency) }}</span></div>
+          <div class="total-row"><span>Shipping</span><span>{{ ($payOrder['courier_code'] ?? '') === \App\Services\ShippingService::BILLED_LATER_COURIER ? \App\Services\ShippingService::BILLED_LATER_LABEL : $money((float) $payOrder['shipping_cost'], $payCurrency) }}</span></div>
           @if ((float) ($payOrder['discount_amount'] ?? 0) > 0)
-            <div class="total-row"><span>Discount{{ !empty($payOrder['promo_code']) ? ' (' . $payOrder['promo_code'] . ')' : '' }}</span><span>−{{ ddFormatMoney((float) $payOrder['discount_amount'], $payCurrency) }}</span></div>
+            <div class="total-row"><span>Discount{{ !empty($payOrder['promo_code']) ? ' (' . $payOrder['promo_code'] . ')' : '' }}</span><span>−{{ $money((float) $payOrder['discount_amount'], $payCurrency) }}</span></div>
           @endif
-          <div class="total-row grand"><span>Total</span><span><span class="cur">{{ $payCurrency }}</span><strong>{{ ddFormatMoney((float) $payOrder['grand_total'], $payCurrency) }}</strong></span></div>
+          <div class="total-row grand"><span>Total</span><span><span class="cur">{{ $showIdr ? 'IDR' : $payCurrency }}</span><strong>{{ $money((float) $payOrder['grand_total'], $payCurrency) }}</strong></span></div>
           <div class="total-row muted"><span>Order {{ $payOrder['order_number'] }}</span><span>{{ $payStatusLabel }}</span></div>
         </div>
       @elseif (!$cartItems)
@@ -564,15 +573,15 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
                 <button type="button" class="cart-item-remove-checkout" aria-label="Remove item" onclick="removeCheckoutItem({{ $item['product_size_id'] }})">Remove</button>
               </div>
             </div>
-            <div class="co-item-price" id="line_total_display_{{ $item['product_size_id'] }}">{{ ddFormatMoney((float) $item['line_total'], $item['currency']) }}</div>
+            <div class="co-item-price" id="line_total_display_{{ $item['product_size_id'] }}" data-usd="{{ (float) $item['line_total'] }}">{{ $money((float) $item['line_total'], $item['currency']) }}</div>
           </div>
         @endforeach
 
         <div class="totals-block">
-          <div class="total-row"><span>Subtotal</span><span id="subtotalDisplay">{{ ddFormatMoney($subtotal, $currency) }}</span></div>
+          <div class="total-row"><span>Subtotal</span><span id="subtotalDisplay" data-usd="{{ (float) $subtotal }}">{{ $money((float) $subtotal, $currency) }}</span></div>
           <div class="total-row"><span>Shipping</span><span id="shippingDisplay" style="color:var(--muted)">Enter shipping address</span></div>
           <div class="total-row" id="discountRow" style="display:none"><span id="discountLabel">Discount</span><span id="discountDisplay"></span></div>
-          <div class="total-row grand"><span>Total</span><span><span class="cur">{{ $currency }}</span><strong id="grandTotalDisplay">{{ ddFormatMoney($grandTotal, $currency) }}</strong></span></div>
+          <div class="total-row grand"><span>Total</span><span><span class="cur">{{ $showIdr ? 'IDR' : $currency }}</span><strong id="grandTotalDisplay">{{ $money((float) $grandTotal, $currency) }}</strong></span></div>
         </div>
       @endif
       </div></div>
@@ -776,9 +785,20 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
     const heroGrandTotalTop    = document.getElementById('heroGrandTotalTop');
     const submitBtn            = document.getElementById('submitBtn');
 
+    const PREFERS_IDR = @json($prefersIdr);
+    const showIdr = () => PREFERS_IDR || shippingModeEl.value === 'domestic';
+
+    /** Nominal selalu masuk dalam USD; ditampilkan Rupiah untuk pengiriman domestik / pilihan IDR. */
     function formatCurrencyJS(amount) {
       const a = Number(amount) || 0;
+      if (showIdr()) return 'RP ' + String(Math.round(a * CUR_RATE_FROM_IDR)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
       return '$' + a.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    /** Tulis ulang harga yang dirender server saat mata uang tampilan berubah. */
+    function renderMoney() {
+      document.querySelectorAll('.co-summary [data-usd]').forEach(el => { el.textContent = formatCurrencyJS(el.dataset.usd); });
+      document.querySelectorAll('.co-summary .cur').forEach(el => { el.textContent = showIdr() ? 'IDR' : 'USD'; });
     }
 
     function convertFromIdr(amountIdr) {
@@ -842,6 +862,7 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
     if (promoInput) promoInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyPromo(); } });
 
     function updateGrandTotal(shippingCostIdr) {
+      if (!shippingDisplay) return; // keranjang kosong: ringkasan total tidak dirender
       const shippingConverted = convertFromIdr(shippingCostIdr);
       const subtotalConverted = subtotal; 
       const discount = promoDiscountFor(shippingConverted);
@@ -905,10 +926,11 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
                 displayEl.textContent = data.new_qty;
                 const badge = document.getElementById('qty_badge_' + psid);
                 if (badge) badge.textContent = data.new_qty;
-                document.getElementById('line_total_display_' + psid).textContent = formatCurrencyJS(data.new_line_total);
+                document.getElementById('line_total_display_' + psid).dataset.usd = data.new_line_total;
 
                 subtotal = parseFloat(data.new_subtotal);
-                document.getElementById('subtotalDisplay').textContent = formatCurrencyJS(subtotal);
+                document.getElementById('subtotalDisplay').dataset.usd = subtotal;
+                renderMoney();
                 totalWeightGram = parseInt(data.new_total_weight, 10) || totalWeightGram;
                 if (appliedPromo) applyPromo(); // subtotal berubah → syarat & nilai promo dihitung ulang
 
@@ -1007,6 +1029,7 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
       destSearch.value = '';
       destSelect.innerHTML = '<option value="">Choose destination</option>';
       renderCourierOptions();
+      renderMoney();
       resetShipping();
     }
 

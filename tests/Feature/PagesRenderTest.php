@@ -31,7 +31,7 @@ final class PagesRenderTest extends TestCase
         '/admin/dashboard-product', '/admin/admin_products', '/admin/dashboard-categories', '/admin/dashboard-size',
         '/admin/set-diskon', '/admin/promo-codes', '/admin/dashboard-hero', '/admin/dashboard-home-media',
         '/admin/dashboard-blogs', '/admin/lookbook', '/admin/dashboard-announcement', '/admin/dashboard-site-lock',
-        '/admin/dashboard-free-shipping', '/admin/dashboard-links', '/admin/dashboard-community', '/admin/dashboard-analytics', '/admin/campaign-email',
+        '/admin/dashboard-free-shipping', '/admin/dashboard-links', '/admin/dashboard-community', '/admin/dashboard-navbar', '/admin/dashboard-analytics', '/admin/campaign-email',
     ];
 
     public function test_locked_homepage_shows_password_gate(): void
