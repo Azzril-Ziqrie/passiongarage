@@ -85,10 +85,13 @@
 /* informasi: selalu terbuka, tanpa dropdown */
 .pdp-more{margin-top:28px;border-top:1px solid var(--line)}
 .pdp-acc{border-bottom:1px solid var(--line)}
-.pdp-acc summary{display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;list-style:none}
+.pdp-acc summary{position:relative;display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;list-style:none}
 .pdp-acc summary::-webkit-details-marker{display:none}
-.pdp-acc summary::after{content:'+';font-size:16px;font-weight:300;line-height:1}
-.pdp-acc[open] summary::after{content:'\2212'}
+/* ikon +: garis tegak berputar jadi − saat dibuka */
+.pdp-acc summary::before,.pdp-acc summary::after{content:'';position:absolute;right:0;top:50%;width:11px;height:1px;background:currentColor;transition:transform .35s ease}
+.pdp-acc summary::before{transform:rotate(90deg)}
+.pdp-acc.is-open summary::before{transform:rotate(180deg)}
+.pdp-acc.is-open summary::after{transform:rotate(180deg)}
 .pdp-acc .pdp-body{padding:0 0 18px}
 .pdp-body{padding:8px 0 4px;font-size:12px;line-height:1.75;color:var(--ink-2)}
 .pdp-body p+p{margin-top:14px}
@@ -271,6 +274,35 @@
 @endsection
 
 @section('scripts')
+<script>
+// Accordion Description / Shipping: tinggi dianimasikan supaya buka-tutupnya halus
+document.querySelectorAll('.pdp-acc').forEach(function (acc) {
+  var summary = acc.querySelector('summary');
+  var body = acc.querySelector('.pdp-body');
+  var anim = null;
+  acc.addEventListener('toggle', function () { acc.classList.toggle('is-open', acc.open); });
+  summary.addEventListener('click', function (e) {
+    if (!acc.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    e.preventDefault();
+    var opening = !acc.classList.contains('is-open');
+    var from = acc.offsetHeight; // diambil sebelum cancel supaya klik cepat tidak melompat
+    if (anim) anim.cancel();
+    acc.open = true;
+    var full = acc.offsetHeight;
+    var to = opening ? full : full - body.offsetHeight;
+    acc.classList.toggle('is-open', opening);
+    acc.style.overflow = 'hidden';
+    var timing = { duration: 350, easing: 'cubic-bezier(.25,.8,.25,1)' };
+    anim = acc.animate({ height: [from + 'px', to + 'px'] }, timing);
+    body.animate({ opacity: opening ? [0, 1] : [1, 0] }, timing);
+    anim.onfinish = function () {
+      acc.open = opening;
+      acc.style.overflow = '';
+      anim = null;
+    };
+  });
+});
+</script>
 <script>
 (function () {
   'use strict';
