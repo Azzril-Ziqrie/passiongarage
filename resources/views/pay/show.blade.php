@@ -30,7 +30,7 @@
     html { -webkit-text-size-adjust: 100%; }
     body { margin: 0; font: 400 1rem/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
     .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: .75rem 1.25rem; background: var(--chrome); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border-bottom: .5px solid var(--line); }
-    .bar img { height: 1.5rem; display: block; }
+    .bar img { height: 19px; display: block; }
     @media (prefers-color-scheme: dark) { .bar img { filter: invert(1); } }
     .bar a { color: var(--accent); font-size: .875rem; text-decoration: none; }
     main { max-width: 34rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }

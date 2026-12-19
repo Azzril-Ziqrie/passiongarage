@@ -74,10 +74,7 @@ body.home .menu-icon-wrap::before{content:'';display:block;width:20px;height:1px
 body.home .menu-icon-wrap:hover::before{opacity:.6}
 body.home .menu-icon-wrap:active{transform:scale(.94);opacity:1}
 body.home .nav-center{position:absolute;left:50%;top:0;bottom:0;display:flex;align-items:center;transform:translateX(-50%);order:0}
-body.home .brand-mark{padding:6px}
-body.home .brand-mark img{height:34px}
 @media(max-width:600px){
-  body.home .brand-mark img{height:32px}
   body.home .nav-btn{font-size:12px}
 }
 
@@ -170,8 +167,7 @@ body.home .category-bar{padding-top:clamp(40px,6vw,80px)}
 body.home .site-footer{margin-top:0;font-size:var(--home-text);line-height:1.6;letter-spacing:.01em}
 body.home .footer-inner{padding-top:clamp(40px,5vw,64px);padding-bottom:clamp(40px,5vw,72px)}
 body.home .footer-brand{display:flex;justify-content:center;padding:clamp(32px,6vw,56px) 0 0}
-body.home .footer-brand img{width:auto;height:18px}
-@media(min-width:900px){body.home .footer-brand img{height:20px}}
+body.home .footer-brand img{width:auto;height:19px}   /* sama dengan logo navbar (site.css) */
 body.home .footer-group a{padding:2px 0;font-size:inherit}
 body.home .footer-news{gap:8px}
 body.home .footer-news__title{padding:2px 0;font-size:inherit;font-weight:400;letter-spacing:var(--home-label-track);text-transform:uppercase}
