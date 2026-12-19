@@ -13,6 +13,15 @@
     video.pause();
   })();
 
+  /* ── video dari admin: tanpa autoplay untuk yang meminta gerak dikurangi, tapi tetap bisa diputar ── */
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('.media video, .journal video, .community video').forEach(function (video) {
+      video.removeAttribute('autoplay');
+      video.pause();
+      video.controls = true;
+    });
+  }
+
   /* ── baris geser (Journal, Community): seret dengan mouse, lepas dengan momentum ──
      Sentuhan memakai scroll bawaan browser. Untuk mouse: isi menempel 1:1 pada pointer (pointer capture), kecepatan
      dilepas dari beberapa titik terakhir lalu diteruskan sebagai peluruhan eksponensial — jaraknya = kecepatan × tau,
@@ -101,7 +110,10 @@
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var cards = strip.children;
-        var step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : strip.clientWidth;
+        // grid produk 2 baris: kartu ke-2 satu kolom dengan kartu ke-1, jadi cari kartu pertama di kolom berikutnya
+        var step = 0;
+        for (var i = 1; i < cards.length && step <= 1; i++) step = cards[i].offsetLeft - cards[0].offsetLeft;
+        if (step <= 1) step = strip.clientWidth;
         strip.scrollBy({ left: step * Number(btn.dataset.dir), behavior: reduceMotion ? 'auto' : 'smooth' });
       });
     });
