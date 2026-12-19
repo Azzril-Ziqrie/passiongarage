@@ -339,6 +339,7 @@ button{cursor:pointer;background:none;border:none}
 .product-badges{position:absolute;top:10px;left:10px;z-index:2;display:flex;align-items:center;gap:8px}
 /* label "New" / "Sold out": teks saja, tanpa pil/latar */
 .product-badge{font-size:10px;font-weight:600;letter-spacing:.02em;line-height:1.4}
+.product-badge--soldout{color:#c62828}
 .product-badge--sale{padding:3px 8px;border-radius:999px;background:var(--ink);color:#fff}
 .product-card.is-sold-out .product-tile img:not(.alt){opacity:.55}
 .product-card.is-sold-out .product-name,.product-card.is-sold-out .product-price .now{color:var(--mute)}
@@ -467,3 +468,6 @@ body.home footer.site-footer .footer-inner{padding-bottom:0}
 }
 @media(prefers-reduced-motion:reduce){.mobile-search,.mobile-search.is-open{transform:none;transition:opacity .15s ease,visibility 0s}}
 @media(prefers-reduced-transparency:reduce){.mobile-search{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* tombol WhatsApp footer: hanya ikon */
+.footer-group a.footer-wa{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:-10px}

@@ -29,7 +29,7 @@ final class Brand
     // Isi dengan URL profil Instagram brand; kosong = ikon Instagram disembunyikan di footer.
     public const INSTAGRAM = 'https://www.instagram.com/passiongarage.id/';
 
-    public const WHATSAPP = 'https://wa.me/6282197404484';
+    public const WHATSAPP = 'https://wa.me/6281323975588';
 
     // Alamat email kontak (halaman Contact Us). Kosong = kartu email disembunyikan.
     public const EMAIL = 'info@passion-garage.id';
