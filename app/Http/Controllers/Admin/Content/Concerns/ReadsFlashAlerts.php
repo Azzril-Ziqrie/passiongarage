@@ -17,9 +17,11 @@ trait ReadsFlashAlerts
         $errors = $session->get('errors');
         $validationError = $errors instanceof ViewErrorBag ? (string) $errors->first() : '';
 
+        $tooLarge = $request->query('too_large') ? 'File is too large (server limit '.ini_get('post_max_size').').' : '';
+
         return [
             'message' => (string) $session->get('message', ''),
-            'error'   => (string) ($session->get('error') ?: $validationError),
+            'error'   => (string) ($session->get('error') ?: $validationError ?: $tooLarge),
         ];
     }
 }

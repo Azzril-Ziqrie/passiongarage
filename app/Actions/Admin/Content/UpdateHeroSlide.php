@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Admin\Content;
 
-use App\Actions\Media\StoreUploadedImage;
+use App\Actions\Media\StoreUploadedMedia;
 use App\Http\Payloads\Admin\Content\HeroSlidePayload;
 use App\Support\MediaFiles;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +17,7 @@ use Throwable;
 final readonly class UpdateHeroSlide
 {
     public function __construct(
-        private StoreUploadedImage $storeImage,
+        private StoreUploadedMedia $storeImage,
     ) {}
 
     public function handle(HeroSlidePayload $payload): ContentActionResult
@@ -40,7 +40,11 @@ final readonly class UpdateHeroSlide
                     CreateHeroSlide::MAX_WIDTH,
                 ) ?? (string) $oldImage;
 
-                DB::table('hero_slides')->where('id', $payload->slideId)->update($payload->toArray() + ['image' => $newImage]);
+                $columns = $payload->toArray() + ['image' => $newImage];
+                if ($newImage !== (string) $oldImage) {
+                    $columns['image_mobile'] = null; // versi HP milik file lama tidak berlaku lagi
+                }
+                DB::table('hero_slides')->where('id', $payload->slideId)->update($columns);
 
                 return [true, (string) $oldImage, $newImage];
             });

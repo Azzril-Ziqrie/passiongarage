@@ -21,7 +21,7 @@ Route::get('/{path}', static function (string $path) {
     $file = uploadPath($path);
     abort_if(str_contains($path, '..') || ! is_file($file), 404);
 
-    $mime = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif', 'pdf' => 'application/pdf'][strtolower(pathinfo($file, PATHINFO_EXTENSION))] ?? null;
+    $mime = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif', 'mp4' => 'video/mp4', 'webm' => 'video/webm', 'pdf' => 'application/pdf'][strtolower(pathinfo($file, PATHINFO_EXTENSION))] ?? null;
     abort_if($mime === null, 404);
 
     return response()->file($file, ['Content-Type' => $mime, 'Cache-Control' => 'public, max-age=31536000', 'X-Content-Type-Options' => 'nosniff']);

@@ -137,6 +137,7 @@
             <label for="shipping">Shipping</label>
             <select id="shipping" name="shipping">
               <option value="dhl" {{ ($form['shipping'] ?? 'dhl') === 'dhl' ? 'selected' : '' }}>DHL — international (PayPal, charged in USD)</option>
+              <option value="pos" {{ ($form['shipping'] ?? '') === 'pos' ? 'selected' : '' }}>POS Indonesia — international (PayPal, charged in USD)</option>
               <option value="paxel" {{ ($form['shipping'] ?? '') === 'paxel' ? 'selected' : '' }}>Paxel — domestic (Kasera, charged in IDR)</option>
             </select>
           </div>

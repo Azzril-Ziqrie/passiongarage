@@ -12,7 +12,7 @@ final class ShippingCarriers
     public const LOCAL = ['jne' => 'JNE', 'jnt' => 'J&T', 'paxel' => 'Paxel'];
 
     /** Kurir yang bisa dipilih untuk invoice baru. Sisanya hanya dikenali untuk invoice lama. */
-    public const OFFERED = ['dhl', 'paxel'];
+    public const OFFERED = ['dhl', 'pos', 'paxel'];
 
     /** @return list<string> */
     public static function codes(): array

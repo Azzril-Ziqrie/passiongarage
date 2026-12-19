@@ -18,9 +18,9 @@
         <div class="eyebrow">{{ \App\Support\Brand::NAME }} Admin</div>
         <h1 class="headline">Homepage Media</h1>
         <p class="subcopy">
-          Swipeable rows of photos and GIFs for the homepage. Community photos have their own menu.
+          Swipeable rows of photos, GIFs and videos for the homepage. Community photos have their own menu.
           Items in a row are shown in <strong>sort order</strong>.
-          Photos are compressed to WEBP automatically. For video, upload a short GIF.
+          Photos are compressed to WEBP automatically. Videos can be MP4 or WEBM.
         </p>
       </div>
       <div class="hero-right">
@@ -47,10 +47,10 @@
 
           <div class="form-grid">
             <div class="form-group full">
-              <label for="media">Photo or GIF {{ $editing ? '(leave empty to keep current)' : '' }}</label>
-              <input type="file" name="media" id="media" class="form-file" accept="image/jpeg,image/png,image/webp,image/gif" {{ $editing ? '' : 'required' }}>
-              @if ($editing)<img class="preview-img" src="{{ asset((string) $editing['media']) }}" alt="Current media">@endif
-              <p class="form-help">JPG, PNG, WEBP (auto-compressed to WEBP, max width {{ $maxWidth }}px) or GIF (kept as-is, max 8 MB).</p>
+              <label for="media">Photo, GIF or video {{ $editing ? '(leave empty to keep current)' : '' }}</label>
+              <input type="file" name="media" id="media" class="form-file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" {{ $editing ? '' : 'required' }}>
+              @if ($editing)@if (\App\Support\MediaFiles::isVideo((string) $editing['media']))<video class="preview-img" src="{{ asset((string) $editing['media']) }}" muted controls preload="metadata"></video>@else <img class="preview-img" src="{{ asset((string) $editing['media']) }}" alt="Current media">@endif @endif
+              <p class="form-help">JPG, PNG, WEBP (auto-compressed to WEBP, max width {{ $maxWidth }}px) GIF (kept as-is, max 8 MB), or MP4/WEBM video (kept as-is, max 35 MB, plays muted on loop).</p>
             </div>
 
             <div class="form-group">
@@ -61,7 +61,7 @@
                   <option value="{{ $value }}" {{ ($editing['placement'] ?? 'top') === $value ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
               </select>
-              <p class="form-help">“Journal” photos are cropped to 16:9 landscape automatically (a 1600×900 photo needs no cropping). Caption, small text and link are shown under the photo; a link adds a “Read more”.</p>
+              <p class="form-help">“Journal” photos (not videos) are cropped to 16:9 landscape automatically (a 1600×900 photo needs no cropping). Caption, small text and link are shown under the photo; a link adds a “Read more”.</p>
             </div>
 
             <div class="form-group">
@@ -101,7 +101,7 @@
       <div class="section-head"><span>Items</span><span style="font-size:11px;color:#888;">{{ count($items) }} item(s)</span></div>
       <div class="section-body">
         @if (!$items)
-          <p style="font-size:13px;color:#888;margin:0;">Nothing yet. Add a photo or GIF above.</p>
+          <p style="font-size:13px;color:#888;margin:0;">Nothing yet. Add a photo, GIF or video above.</p>
         @else
           <div class="table-wrap">
             <table>
@@ -109,7 +109,7 @@
               <tbody>
               @foreach ($items as $item)
                 <tr>
-                  <td><img class="thumb-mini" src="{{ asset((string) $item['media']) }}" alt="" loading="lazy"></td>
+                  <td>@if (\App\Support\MediaFiles::isVideo((string) $item['media']))<video class="thumb-mini" src="{{ asset((string) $item['media']) }}" muted preload="metadata"></video>@else <img class="thumb-mini" src="{{ asset((string) $item['media']) }}" alt="" loading="lazy">@endif</td>
                   <td>@if ($item['title'])<strong>{{ $item['title'] }}</strong>@else<span style="color:#bbb;">—</span>@endif
                       @if ($item['subtitle'])<br><span style="color:#888;font-size:12px;">{{ $item['subtitle'] }}</span>@endif</td>
                   <td>{{ \App\Support\HomeMediaRenderer::PLACEMENTS[$item['placement']] ?? $item['placement'] }}</td>

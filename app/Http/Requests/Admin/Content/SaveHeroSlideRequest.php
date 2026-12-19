@@ -42,7 +42,7 @@ final class SaveHeroSlideRequest extends FormRequest
                     return;
                 }
                 if ($this->singleFile('image') === null) {
-                    $validator->errors()->add('image', 'Please choose an image file.');
+                    $validator->errors()->add('image', 'Please choose an image or video file.');
                 }
             },
         ];

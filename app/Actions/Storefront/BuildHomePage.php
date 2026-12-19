@@ -6,6 +6,7 @@ namespace App\Actions\Storefront;
 
 use App\Actions\Announcement\GetAnnouncementForDisplay;
 use App\Actions\Catalog\FetchCategories;
+use App\Actions\Catalog\FetchHeroSlides;
 use App\Actions\Catalog\FetchProducts;
 use App\Actions\HomeMedia\FetchHomeMedia;
 use App\Actions\HomeMedia\GetCommunitySettings;
@@ -13,6 +14,7 @@ use App\Services\CurrencyService;
 use App\Support\AnnouncementRules;
 use App\Support\Brand;
 use App\Support\HomeMediaRenderer;
+use App\Support\MediaFiles;
 
 /**
  * Data halaman depan (dulu bagian "request" + "data" di index.php + includes/home_data.php).
@@ -20,15 +22,13 @@ use App\Support\HomeMediaRenderer;
  */
 final readonly class BuildHomePage
 {
-    // Banner hero = slideshow: video (sama dengan latar site lock) lalu gambar assets/images/hero/banner-N.jpg
-    // (+ versi -960 untuk layar kecil). Gambar pertama dipakai juga untuk og:image.
-    public const HERO_VIDEO        = 'assets/video/hero.mp4';
-    public const HERO_VIDEO_MOBILE = 'assets/video/hero-mobile.mp4';
-    public const HERO_SLIDES       = 5;
-    public const HERO_INTERVAL     = 5000; // ms per gambar
-    public const HERO_POSTER       = 'assets/images/hero/banner-1.jpg';
+    // Banner hero = slideshow foto/video yang diatur dari admin (/admin/dashboard-hero).
+    public const HERO_DEFAULT_VIDEO = 'assets/video/hero.mp4';
+    public const HERO_INTERVAL      = 5000; // ms per gambar
+    public const HERO_POSTER        = 'assets/images/hero/banner-1.jpg'; // og:image kalau tidak ada slide foto
 
     public function __construct(
+        private FetchHeroSlides $fetchHeroSlides,
         private FetchCategories $fetchCategories,
         private FetchProducts $fetchProducts,
         private FetchHomeMedia $fetchHomeMedia,
@@ -44,8 +44,12 @@ final readonly class BuildHomePage
         $isFiltered = $search !== '' || $category !== '';
 
         $products  = $this->fetchProducts->handle($search, $category);
+        $heroSlides = $this->fetchHeroSlides->handle();
+        $heroPhotos = array_filter(array_column($heroSlides, 'image'), static fn (string $path): bool => ! MediaFiles::isVideo($path));
+        $heroPoster = reset($heroPhotos) ?: self::HERO_POSTER;
+        $rowTop    = $isFiltered ? [] : $this->fetchHomeMedia->handle('top');
         $rowBottom = $isFiltered ? [] : $this->fetchHomeMedia->handle('bottom');
-        $captionId = HomeMediaRenderer::firstVideoId([], $rowBottom);
+        $captionId = HomeMediaRenderer::firstVideoId($rowTop, $rowBottom);
         $journal   = $isFiltered ? [] : $this->fetchHomeMedia->handle(HomeMediaRenderer::JOURNAL_PLACEMENT);
 
         $community  = $isFiltered ? [] : $this->fetchHomeMedia->handle(HomeMediaRenderer::COMMUNITY_PLACEMENT);
@@ -72,13 +76,16 @@ final readonly class BuildHomePage
             'gate'            => $this->currency->gateModel(),
             'announce'        => $this->getAnnouncement->handle(),
             'journal'         => $journal,
+            'heroSlides'      => $heroSlides,
+            'heroPoster'      => $heroPoster,
+            'mediaTop'        => $this->mediaRenderer->render($rowTop, Brand::NAME, 'auto', $captionId),
             'mediaBottom'     => $this->mediaRenderer->render($rowBottom, Brand::NAME, 'low', $captionId),
             'jsonLd'          => [
                 '@context'   => 'https://schema.org',
                 '@type'      => 'Store',
                 'name'       => Brand::NAME,
                 'url'        => $origin,
-                'image'      => $origin . '/' . ltrim(self::HERO_POSTER, '/'),
+                'image'      => $origin . '/' . ltrim($heroPoster, '/'),
                 'priceRange' => '$$',
             ],
         ];

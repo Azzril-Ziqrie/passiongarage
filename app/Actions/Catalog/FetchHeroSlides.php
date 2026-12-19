@@ -4,22 +4,21 @@ declare(strict_types=1);
 
 namespace App\Actions\Catalog;
 
+use App\Support\MediaFiles;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Slide hero aktif; kalau kosong satu slide fallback dengan $fallbackImage. (dulu fetchHeroSlides())
+ * Slide hero aktif yang filenya ada, sesuai urutan dari admin. Daftar kosong = hero tidak ditampilkan.
  */
 final readonly class FetchHeroSlides
 {
     /** @return array<int, array<string, mixed>> */
-    public function handle(string $fallbackImage): array
+    public function handle(): array
     {
-        $slides = [];
         try {
             $slides = DB::table('hero_slides')
-                ->select(['id', 'title', 'subtitle', 'button_text', 'button_link', 'image'])
                 ->where('is_active', 1)
                 ->orderBy('sort_order')
                 ->orderBy('id')
@@ -28,12 +27,10 @@ final readonly class FetchHeroSlides
                 ->all();
         } catch (Throwable $e) {
             Log::error('[catalog] Hero slides query failed: '.$e->getMessage());
+
+            return [];
         }
 
-        return $slides ?: [[
-            'id' => 0, 'title' => null, 'subtitle' => null,
-            'button_text' => null, 'button_link' => null,
-            'image' => $fallbackImage,
-        ]];
+        return array_values(array_filter($slides, static fn (array $slide): bool => MediaFiles::exists((string) $slide['image'])));
     }
 }

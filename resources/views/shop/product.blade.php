@@ -68,6 +68,8 @@
 .size-btn.active{color:var(--ink);border-bottom-color:var(--ink)}
 .size-btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .pdp-soldout{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.pdp-soldout{color:#c62828}
+#addToCartBtn.is-sold-out{color:#c62828;background:transparent;border-color:#c62828;opacity:1}
 
 .pdp-desc{margin-top:36px;font-size:12.5px;line-height:1.75;letter-spacing:.01em;color:var(--ink)}
 
@@ -211,7 +213,7 @@
       @endif
 
       <div class="pdp-buy">
-        <button type="button" class="btn btn--solid btn--block" id="addToCartBtn" @disabled($isSoldOut)>
+        <button type="button" class="btn btn--solid btn--block{{ $isSoldOut ? ' is-sold-out' : '' }}" id="addToCartBtn" @disabled($isSoldOut)>
           <span class="cart-btn__label">{{ $isSoldOut ? 'Sold out' : 'Add to cart' }}</span>
         </button>
       </div>

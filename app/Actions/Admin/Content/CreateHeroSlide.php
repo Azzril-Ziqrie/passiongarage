@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Admin\Content;
 
-use App\Actions\Media\StoreUploadedImage;
+use App\Actions\Media\StoreUploadedMedia;
 use App\Http\Payloads\Admin\Content\HeroSlidePayload;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -20,7 +20,7 @@ final readonly class CreateHeroSlide
     public const MAX_WIDTH  = 2200;
 
     public function __construct(
-        private StoreUploadedImage $storeImage,
+        private StoreUploadedMedia $storeImage,
     ) {}
 
     public function handle(HeroSlidePayload $payload): ContentActionResult
@@ -28,7 +28,7 @@ final readonly class CreateHeroSlide
         try {
             $path = $this->storeImage->handle($payload->image, uploadPath(self::UPLOAD_DIR), self::UPLOAD_DIR, self::PREFIX, self::MAX_WIDTH);
             if ($path === null) {
-                return ContentActionResult::failure('Image upload failed.');
+                return ContentActionResult::failure('Upload failed.');
             }
             DB::table('hero_slides')->insert($payload->toArray() + ['image' => $path]);
 

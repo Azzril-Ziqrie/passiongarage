@@ -65,8 +65,8 @@
           <div class="form-grid">
             <div class="form-group full">
               <label for="media">Photo {{ $editing ? '(leave empty to keep current)' : '' }}</label>
-              <input type="file" name="media" id="media" class="form-file" accept="image/jpeg,image/png,image/webp,image/gif" {{ $editing ? '' : 'required' }}>
-              @if ($editing)<img class="preview-img" src="{{ asset((string) $editing['media']) }}" alt="Current photo">@endif
+              <input type="file" name="media" id="media" class="form-file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" {{ $editing ? '' : 'required' }}>
+              @if ($editing)@if (\App\Support\MediaFiles::isVideo((string) $editing['media']))<video class="preview-img" src="{{ asset((string) $editing['media']) }}" muted controls preload="metadata"></video>@else <img class="preview-img" src="{{ asset((string) $editing['media']) }}" alt="Current photo">@endif @endif
               <p class="form-help">Portrait photos (3:4) fit best.</p>
             </div>
             <div class="form-group">
@@ -108,7 +108,7 @@
               <tbody>
               @foreach ($items as $item)
                 <tr>
-                  <td><img class="thumb-mini" src="{{ asset((string) $item['media']) }}" alt="" loading="lazy"></td>
+                  <td>@if (\App\Support\MediaFiles::isVideo((string) $item['media']))<video class="thumb-mini" src="{{ asset((string) $item['media']) }}" muted preload="metadata"></video>@else <img class="thumb-mini" src="{{ asset((string) $item['media']) }}" alt="" loading="lazy">@endif</td>
                   <td><strong>{{ $item['title'] ?: '—' }}</strong>@if ($item['subtitle'])<br>{{ $item['subtitle'] }}@endif</td>
                   <td>{{ (int) $item['sort_order'] }}</td>
                   <td><span class="status {{ (int) $item['is_active'] === 1 ? 'live' : '' }}">{{ (int) $item['is_active'] === 1 ? 'Active' : 'Hidden' }}</span></td>

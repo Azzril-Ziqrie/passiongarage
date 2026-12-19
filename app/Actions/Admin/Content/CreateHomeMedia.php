@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Admin\Content;
 
-use App\Actions\Media\StoreUploadedImage;
+use App\Actions\Media\StoreUploadedMedia;
 use App\Http\Payloads\Admin\Content\HomeMediaPayload;
 use App\Support\HomeMediaRenderer;
 use App\Support\MediaFiles;
@@ -24,7 +24,7 @@ final readonly class CreateHomeMedia
     public const MAX_WIDTH  = 1600;
 
     public function __construct(
-        private StoreUploadedImage $storeImage,
+        private StoreUploadedMedia $storeImage,
     ) {}
 
     public function handle(HomeMediaPayload $payload): ContentActionResult
@@ -32,7 +32,7 @@ final readonly class CreateHomeMedia
         try {
             $media = $this->store($payload->media, $payload->placement);
             if ($media === null) {
-                throw new RuntimeException('Please choose a photo or GIF.');
+                throw new RuntimeException('Please choose a photo, GIF or video.');
             }
             [$width, $height] = MediaFiles::imageSize($media);
             DB::table('home_media')->insert($payload->toArray() + [

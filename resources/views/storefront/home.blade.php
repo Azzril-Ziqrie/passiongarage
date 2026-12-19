@@ -2,7 +2,7 @@
 @use('App\Actions\Storefront\BuildHomePage')
 @extends('layouts.app', ['layout' => [
     'description'  => Brand::NAME . ' — ' . Brand::TAGLINE,
-    'image'        => BuildHomePage::HERO_POSTER,
+    'image'        => $heroPoster,
     'css'          => ['assets/css/home.css'],
     'currencyGate' => $gate,
     'bodyClass'    => 'home' . ($announce ? ' has-announce' : ''),
@@ -42,19 +42,25 @@
 
 @section('content')
   <main class="home-main">
+    @if ($heroSlides)
     <section class="hero" aria-label="Featured">
       <div class="hero-slides">
-        {{-- slide video (sama dengan latar site lock); src dipilih JS: vertikal di HP, landscape di desktop --}}
-        <video class="hero-slide hero-slide--video" muted playsinline preload="metadata" aria-hidden="true"
-               data-src="{{ siteAsset(BuildHomePage::HERO_VIDEO) }}" data-src-mobile="{{ siteAsset(BuildHomePage::HERO_VIDEO_MOBILE) }}"></video>
-        @for ($i = 1; $i <= BuildHomePage::HERO_SLIDES; $i++)
+        @foreach ($heroSlides as $i => $slide)
+          @php $path = (string) $slide['image']; @endphp
+          @if (\App\Support\MediaFiles::isVideo($path))
+        {{-- src dipilih JS: versi HP kalau ada --}}
+        <video class="hero-slide hero-slide--video{{ $path === BuildHomePage::HERO_DEFAULT_VIDEO ? ' hero-slide--default' : '' }}" muted playsinline preload="metadata" aria-hidden="true"
+               data-src="{{ siteAsset($path) }}" data-src-mobile="{{ siteAsset(($slide['image_mobile'] ?? '') ?: $path) }}"></video>
+          @else
+            @php $small = preg_replace('~(banner-\d+)\.jpg$~', '$1-960.jpg', $path); @endphp
         <img class="hero-slide"
-             src="{{ asset('assets/images/hero/banner-' . $i . '.jpg') }}"
-             srcset="{{ asset('assets/images/hero/banner-' . $i . '-960.jpg') }} 960w, {{ asset('assets/images/hero/banner-' . $i . '.jpg') }} 1920w"
-             sizes="100vw" width="1920" height="1080"
-             alt="{{ $i === 1 ? Brand::NAME : '' }}"
-             {!! $i === 1 ? 'fetchpriority="high"' : 'loading="lazy"' !!} decoding="async">
-        @endfor
+             src="{{ asset($path) }}"
+             @if ($small !== $path) srcset="{{ asset($small) }} 960w, {{ asset($path) }} 1920w" sizes="100vw" @endif
+             width="1920" height="1080"
+             alt="{{ $slide['title'] ?: ($i === 0 ? Brand::NAME : '') }}"
+             {!! $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' !!} decoding="async">
+          @endif
+        @endforeach
       </div>
       <script>
       (function () {
@@ -81,9 +87,11 @@
           if (s.tagName === 'VIDEO' && !still) {
             pickSrc(s);
             s.currentTime = 0;
+            s.loop = slides.length === 1; // satu video saja: ulangi terus
             s.onended = next;
             s.play().catch(function () { timer = setTimeout(next, {{ BuildHomePage::HERO_INTERVAL }}); });
           } else if (slides.length > 1) {
+            if (s.tagName === 'VIDEO') pickSrc(s); // reduced motion: tampilkan frame pertama
             timer = setTimeout(function wait() {
               if (document.hidden) { timer = setTimeout(wait, 1000); return; }
               next();
@@ -100,6 +108,7 @@
       })();
       </script>
     </section>
+    @endif
 
     @if ($journal)
       @include('partials.home_journal', ['journal' => $journal])
@@ -111,6 +120,10 @@
         @for ($i = 0; $i < 24; $i++)<span>PASSION GARAGE</span>@endfor
       </div>
     </div>
+
+    @if ($mediaTop)
+    <section class="media" aria-label="Highlights">{!! $mediaTop !!}</section>
+    @endif
 
     <div class="category-bar">
       <nav class="category-nav" aria-label="Categories">

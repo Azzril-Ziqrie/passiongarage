@@ -222,6 +222,8 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
   .summary-body,.summary-toggle .chev,.summary-inner{transition-duration:.01ms!important}
   .countdown.warn{animation:none}
 }
+.intl-note{margin:0;padding:12px 14px;border:1px solid currentColor;border-radius:8px;font-size:13px;line-height:1.55}
+.intl-note[hidden]{display:none}
 </style>
 @endverbatim
 @endsection
@@ -429,6 +431,7 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
                 @endif
               </select>
               @if (!$internationalShippingEnabled)<p class="field-hint">International shipping is currently unavailable.</p>@endif
+              <p class="intl-note" id="intlNote" role="status" hidden><strong>International orders:</strong> shipping is not included in this payment. After you pay for your items, we will email you a separate invoice for the shipping cost.</p>
             </div>
             <div class="field">
               <label for="destination_search" id="destinationSearchLabel">City / Destination</label>
@@ -543,7 +546,7 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
         @endforeach
         <div class="totals-block">
           <div class="total-row"><span>Subtotal</span><span>{{ $money((float) $payOrder['subtotal'], $payCurrency) }}</span></div>
-          <div class="total-row"><span>Shipping</span><span>{{ ($payOrder['courier_code'] ?? '') === \App\Services\ShippingService::BILLED_LATER_COURIER ? \App\Services\ShippingService::BILLED_LATER_LABEL : $money((float) $payOrder['shipping_cost'], $payCurrency) }}</span></div>
+          <div class="total-row"><span>Shipping</span><span>{{ \App\Services\ShippingService::isBilledLater((array) $payOrder) ? \App\Services\ShippingService::BILLED_LATER_LABEL : $money((float) $payOrder['shipping_cost'], $payCurrency) }}</span></div>
           @if ((float) ($payOrder['discount_amount'] ?? 0) > 0)
             <div class="total-row"><span>Discount{{ !empty($payOrder['promo_code']) ? ' (' . $payOrder['promo_code'] . ')' : '' }}</span><span>−{{ $money((float) $payOrder['discount_amount'], $payCurrency) }}</span></div>
           @endif
@@ -877,7 +880,7 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
       // Belum ada layanan kurir dipilih → tampilkan petunjuk, bukan "RP 0"
       const hasService = courierServiceInput.value !== '';
       const isFree     = hasService && shippingConverted === 0 && freeShippingApplies();
-      const billedLater = hasService && courierCodeInput.value === @json(\App\Services\ShippingService::BILLED_LATER_COURIER);
+      const billedLater = hasService && shippingModeEl.value === 'international';
       shippingDisplay.textContent   = billedLater ? @json(\App\Services\ShippingService::BILLED_LATER_LABEL)
         : (isFree ? 'Free' : (hasService ? formatCurrencyJS(shippingConverted) : 'Enter shipping address'));
       shippingDisplay.style.color   = hasService ? '' : 'var(--muted)';
@@ -1021,6 +1024,7 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
 
     function updateModeUI() {
       const isDom = shippingModeEl.value === 'domestic';
+      document.getElementById('intlNote').hidden = isDom;
       document.getElementById('destinationSearchLabel').textContent =
         isDom ? 'City / District (type to search)' : 'Country (type to search)';
       // placeholder tetap ' ' agar label mengambang bekerja; teks petunjuk ada di label

@@ -25,7 +25,7 @@ final readonly class ProductCard
 
         $badges = '';
         if ($soldOut) {
-            $badges .= '<span class="product-badge">Sold out</span>';
+            $badges .= '<span class="product-badge product-badge--soldout">Sold out</span>';
         } elseif (! empty($product['is_new'])) {
             $badges .= '<span class="product-badge">New</span>';
         }

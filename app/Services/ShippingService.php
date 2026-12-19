@@ -41,15 +41,6 @@ final readonly class ShippingService
     /** Cadangan kalau API gagal / kuota habis: jawaban lama masih boleh dipakai sampai umur ini. */
     private const STALE_DAYS = 7;
 
-    /** Nama negara versi RajaOngkir yang berbeda dari daftar toko. */
-    private const RAJAONGKIR_COUNTRY_NAMES = [
-        'US' => 'United States of America',
-        'GB' => 'Great Britain (Inggris)',
-        'KR' => 'Korea (rep)',
-        'BN' => 'Brunei Darussalam',
-        'HK' => 'Hongkong',
-    ];
-
     public function __construct(
         private CurrencyService $currency,
     ) {}
@@ -66,17 +57,22 @@ final readonly class ShippingService
         return (array) config('passion.rajaongkir');
     }
 
-    /* ── Internasional (tarif RajaOngkir; daftar negara lokal supaya kode ISO tetap tersimpan) ── */
+    /* ── Internasional (ongkir ditagih lewat invoice; daftar negara lokal supaya kode ISO tetap tersimpan) ── */
 
-    /** Kurir yang ongkirnya tidak dihitung di checkout: admin menagih lewat invoice (/admin/payments). */
-    public const BILLED_LATER_COURIER = 'dhl';
-
+    /** Semua pengiriman internasional tidak dihitung di checkout: admin menagih lewat invoice (/admin/payments). */
     public const BILLED_LATER_LABEL = 'Billed later by invoice';
 
-    /** Kurir internasional di checkout (kode => label). POS dihitung RajaOngkir, DHL ditagih belakangan. */
+    /** Kurir internasional di checkout (kode => label). */
     public function intlCouriers(): array
     {
-        return ['pos' => 'POS Indonesia', self::BILLED_LATER_COURIER => 'DHL'];
+        return ['dhl' => 'DHL', 'pos' => 'POS Indonesia'];
+    }
+
+    /** True untuk order internasional yang ongkirnya belum dibayar. Order lama yang sudah membayar ongkir tetap tampil angkanya. */
+    public static function isBilledLater(array $order): bool
+    {
+        return ! in_array(strtoupper((string) ($order['country_code'] ?? '')), ['', 'ID'], true)
+            && (float) ($order['shipping_cost'] ?? 0) <= 0;
     }
 
     /** Kode ISO => nama negara (config/intl_countries.php). Indonesia tidak ada: pakai mode Domestic. */
@@ -120,85 +116,19 @@ final readonly class ShippingService
         return $name !== null ? ['code' => $code, 'name' => $name] : null;
     }
 
-    /**
-     * Layanan & tarif (IDR) ke satu negara dari RajaOngkir. Null kalau negara/kurir tidak valid
-     * atau RajaOngkir tidak punya tarifnya. Tidak ada tarif cadangan.
-     */
+    /** Layanan ke satu negara: ongkir 0 karena ditagih belakangan. Null kalau negara/kurir tidak valid. */
     public function intlShippingServices(string $countryCode, string $courier, int $weightGram): ?array
     {
         $courier = strtolower(trim($courier));
-        $country = $this->intlFindCountry($countryCode);
-        if (! isset($this->intlCouriers()[$courier]) || $country === null || $weightGram <= 0) {
-            return null;
-        }
-        if ($courier === self::BILLED_LATER_COURIER) {
-            return [[
-                'service' => 'DHL', 'code' => $courier, 'description' => '', 'cost' => 0.0,
-                'currency' => self::BASE_CURRENCY, 'etd' => '', 'billed_later' => true,
-            ]];
-        }
-
-        $destinationId = $this->rajaOngkirCountryId(self::RAJAONGKIR_COUNTRY_NAMES[$country['code']] ?? $country['name']);
-        if ($destinationId === null) {
+        $label = $this->intlCouriers()[$courier] ?? null;
+        if ($label === null || $this->intlFindCountry($countryCode) === null || $weightGram <= 0) {
             return null;
         }
 
-        $result = $this->costResponse('international-cost', $destinationId, $courier, $weightGram, 'lowest', true);
-        if ($result['status'] !== 200 || ($result['body']['success'] ?? false) !== true) {
-            return null;
-        }
-
-        $services = [];
-        foreach ($result['body']['services'] as $row) {
-            $currency = strtoupper((string) ($row['raw_row']['currency'] ?? self::BASE_CURRENCY));
-            $cost = match ($currency) {
-                self::BASE_CURRENCY, '' => (float) $row['cost'],
-                'USD' => (float) $this->currency->convertToIdr((float) $row['cost']),
-                default => 0.0,
-            };
-            if ($cost <= 0) {
-                continue;
-            }
-            $services[] = [
-                'service' => (string) $row['service'],
-                'code' => $courier,
-                'description' => (string) ($row['description'] ?? ''),
-                'cost' => $cost,
-                'currency' => self::BASE_CURRENCY,
-                'etd' => $row['etd'],
-            ];
-        }
-
-        // RajaOngkir kadang mengirim baris yang sama dua kali (JNE internasional).
-        $services = array_values(array_unique($services, SORT_REGULAR));
-
-        return $services !== [] ? $services : null;
-    }
-
-    /** RajaOngkir memakai ID negaranya sendiri; dicari lewat nama lalu disimpan di cache. */
-    private function rajaOngkirCountryId(string $name): ?string
-    {
-        $key = 'rajaongkir.country.'.md5($name);
-        $cached = Cache::get($key);
-        if ($cached !== null) {
-            return $cached;
-        }
-
-        $result = $this->destinationsResponse('international-destination', $name, self::MAX_INTL_LIMIT, 0);
-        $rows = $result['body']['raw']['data'] ?? null;
-        foreach (is_array($rows) ? $rows : [] as $row) {
-            if (strcasecmp(trim((string) ($row['country_name'] ?? '')), $name) === 0) {
-                $id = (string) ($row['country_id'] ?? '');
-                if ($id !== '') {
-                    Cache::put($key, $id, now()->addDays(30));
-
-                    return $id;
-                }
-            }
-        }
-        Log::warning("[shipping] RajaOngkir has no destination matching country '{$name}'.");
-
-        return null;
+        return [[
+            'service' => $label, 'code' => $courier, 'description' => '', 'cost' => 0.0,
+            'currency' => self::BASE_CURRENCY, 'etd' => '', 'billed_later' => true,
+        ]];
     }
 
     /* ── Respons endpoint (dulu config/*.php) ─────────────────────────── */

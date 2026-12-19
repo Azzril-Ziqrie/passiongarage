@@ -11,7 +11,11 @@
         $tag     = $hasLink ? 'a' : 'div';
       @endphp
     <{{ $tag }} class="community-card"@if ($hasLink) href="{{ $item['link'] }}"@endif>
+      @if (\App\Support\MediaFiles::isVideo((string) $item['media']))
+      <video src="{{ $item['media'] }}" aria-label="{{ $item['title'] ? 'Photo of ' . $item['title'] : Brand::NAME }}" autoplay muted loop playsinline preload="metadata"></video>
+      @else
       <img src="{{ $item['media'] }}" alt="{{ $item['title'] ? 'Photo of ' . $item['title'] : Brand::NAME }}" loading="lazy" decoding="async">
+      @endif
       <span class="community-info">
         @if (!empty($item['title']))<span class="community-name">{{ $item['title'] }}</span>@endif
         @if (!empty($item['subtitle']))<span class="community-handle">{{ $item['subtitle'] }}</span>@endif

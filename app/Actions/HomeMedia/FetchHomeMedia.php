@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\HomeMedia;
 
+use App\Support\MediaFiles;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -34,7 +35,7 @@ final readonly class FetchHomeMedia
         }
 
         return array_values(array_filter($rows, static function (array $row): bool {
-            $exists = is_file(uploadPath(ltrim((string) $row['media'], '/')));
+            $exists = MediaFiles::exists((string) $row['media']);
             if (! $exists) {
                 Log::warning('[home_media] file missing on server, skipped: '.$row['media']);
             }

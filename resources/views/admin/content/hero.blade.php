@@ -136,7 +136,7 @@
         <div class="eyebrow">{{ \App\Support\Brand::NAME }} Admin</div>
         <h1 class="headline">Hero Slides Manager</h1>
         <p class="subcopy">
-          Add, edit, and remove the landscape photos in the homepage hero banner (one photo per slide, used on desktop and mobile).
+          Add, edit, and remove the landscape photos and videos in the homepage hero banner (one file per slide, used on desktop and mobile).
           Each slide can have its own title, subtitle, button text, and button link.
           Slides are ordered by <strong>sort order</strong> and only active slides are shown on the storefront.
         </p>
@@ -179,12 +179,12 @@
 
             <div class="form-grid">
                 <div class="form-group full">
-                  <label for="image">Banner Image {{ $editing ? '(leave empty to keep current)' : '' }}</label>
-                  <input type="file" name="image" id="image" class="form-file" accept="image/*" {{ $editing ? '' : 'required' }}>
+                  <label for="image">Photo or Video {{ $editing ? '(leave empty to keep current)' : '' }}</label>
+                  <input type="file" name="image" id="image" class="form-file" accept="image/*,video/mp4,video/webm" {{ $editing ? '' : 'required' }}>
                   @if ($editing && !empty($editing['image']))
-                    <img class="preview-img" src="{{ asset((string) $editing['image']) }}" alt="Current image">
+                    @if (\App\Support\MediaFiles::isVideo((string) $editing['image']))<video class="preview-img" src="{{ asset((string) $editing['image']) }}" muted controls preload="metadata"></video>@else <img class="preview-img" src="{{ asset((string) $editing['image']) }}" alt="Current image">@endif
                   @endif
-                  <p class="form-help">One landscape photo for all devices (on mobile it pans sideways automatically). Compressed to WEBP on upload.</p>
+                  <p class="form-help">One landscape photo or video for all devices. Photos are compressed to WEBP. Video: MP4 or WEBM, max 35 MB, plays muted.</p>
                 </div>
               <div class="form-group">
                 <label for="title">Title</label>
@@ -256,7 +256,7 @@
                   @foreach ($slides as $s)
                     <tr>
                       <td>
-                        <img class="thumb-mini" src="{{ asset((string) $s['image']) }}" alt="{{ (string) $s['title'] }}">
+                        @if (\App\Support\MediaFiles::isVideo((string) $s['image']))<video class="thumb-mini" src="{{ asset((string) $s['image']) }}" muted preload="metadata"></video>@else <img class="thumb-mini" src="{{ asset((string) $s['image']) }}" alt="{{ (string) $s['title'] }}">@endif
                       </td>
                       <td>
                         <strong>{{ (string) $s['title'] }}</strong>

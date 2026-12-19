@@ -468,6 +468,3 @@ body.home footer.site-footer .footer-inner{padding-bottom:0}
 }
 @media(prefers-reduced-motion:reduce){.mobile-search,.mobile-search.is-open{transform:none;transition:opacity .15s ease,visibility 0s}}
 @media(prefers-reduced-transparency:reduce){.mobile-search{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
-
-/* tombol WhatsApp footer: hanya ikon */
-.footer-group a.footer-wa{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:-10px}

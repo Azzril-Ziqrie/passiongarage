@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use App\Services\ShippingService;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -65,30 +66,19 @@ final class LaunchFixesTest extends TestCase
         app(ValidateCheckoutStock::class)->handle([$line, $line]);
     }
 
-    public function test_dhl_shipping_is_billed_later(): void
+    public function test_all_international_shipping_is_billed_later(): void
     {
         Http::fake();
-        $shipping = app(\App\Actions\Checkout\ComputeServerShippingCost::class);
+        $shipping = app(ComputeServerShippingCost::class);
 
         $this->assertSame(0.0, $shipping->handle('international', 'JP', 'dhl', 'DHL', 500));
+        $this->assertSame(0.0, $shipping->handle('international', 'JP', 'pos', 'POS Indonesia', 500));
         $this->assertNull($shipping->handle('international', 'JP', 'jne', 'EMS', 500));
         Http::assertNothingSent();
-    }
 
-    public function test_international_shipping_uses_rajaongkir_rates(): void
-    {
-        Cache::flush();
-        Http::fake([
-            '*/destination/international-destination*' => Http::response(['data' => [['country_id' => '108', 'country_name' => 'Japan']]]),
-            '*/calculate/international-cost' => Http::response(['data' => [['service' => 'EMS', 'cost' => 350000, 'currency' => 'IDR']]]),
-            '*' => Http::response([], 500),
-        ]);
-
-        $shipping = app(ComputeServerShippingCost::class);
-        $this->assertSame(350000.0, $shipping->handle('international', 'JP', 'pos', 'EMS', 500));
-        $this->assertNull($shipping->handle('international', 'JP', 'pos', 'Shipping', 500));
-        Http::assertSent(fn ($request): bool => str_ends_with($request->url(), '/calculate/international-cost')
-            && (int) $request['destination'] === 108 && (int) $request['weight'] === 500);
+        $this->assertTrue(ShippingService::isBilledLater(['country_code' => 'JP', 'shipping_cost' => 0]));
+        $this->assertFalse(ShippingService::isBilledLater(['country_code' => 'JP', 'shipping_cost' => 25]));
+        $this->assertFalse(ShippingService::isBilledLater(['country_code' => 'ID', 'shipping_cost' => 0]));
     }
 
     public function test_cheapest_rate_is_reported_for_free_shipping(): void

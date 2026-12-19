@@ -10,6 +10,8 @@ use App\Http\Middleware\SiteGate;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\PostTooLargeException;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -50,5 +52,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Upload melebihi post_max_size: kembali ke form admin dengan pesan, bukan halaman 413 kosong.
+        $exceptions->render(function (PostTooLargeException $e, Request $request) {
+            return $request->is('admin/*')
+                ? redirect()->to(strtok(url()->previous(), '?').'?too_large=1', 303)
+                : null;
+        });
     })->create();

@@ -38,15 +38,17 @@ final readonly class HomeMediaRenderer
         'link' => 'about',
     ];
 
-    /** Ekstensi yang dianggap "video" (GIF animasi). */
+    /** GIF animasi ditata sama seperti video. */
     private const VIDEO_EXTENSION = 'gif';
 
     public static function isVideoItem(array $item): bool
     {
-        return strtolower(pathinfo((string) $item['media'], PATHINFO_EXTENSION)) === self::VIDEO_EXTENSION;
+        $media = (string) $item['media'];
+
+        return MediaFiles::isVideo($media) || strtolower(pathinfo($media, PATHINFO_EXTENSION)) === self::VIDEO_EXTENSION;
     }
 
-    /** ID video (GIF) pertama dari urutan baris-baris homepage; hanya video ini yang diberi teks brand. */
+    /** ID video (MP4/WEBM/GIF) pertama dari urutan baris-baris homepage; hanya video ini yang diberi teks brand. */
     public static function firstVideoId(array ...$rows): ?int
     {
         foreach ($rows as $items) {
@@ -84,7 +86,9 @@ final readonly class HomeMediaRenderer
         // Eager: gambar di baris geser yang di luar layar tidak boleh menunggu lazy-load (Safari/iOS sering tidak memuatnya).
         $classes = 'media-item'.(self::isVideoItem($item) ? ' is-video' : '').($brandCaption ? ' has-overlay' : '');
         $html = '<figure class="'.$classes.'">';
-        $html .= '<img src="'.esc($item['media']).'" alt="'.$alt.'"'.$dims.' loading="eager" decoding="async" fetchpriority="'.esc($priority).'">';
+        $html .= MediaFiles::isVideo((string) $item['media'])
+            ? '<video src="'.esc($item['media']).'" aria-label="'.$alt.'" autoplay muted loop playsinline preload="metadata"></video>'
+            : '<img src="'.esc($item['media']).'" alt="'.$alt.'"'.$dims.' loading="eager" decoding="async" fetchpriority="'.esc($priority).'">';
         if ($brandCaption) {
             $html .= $this->videoCaption($item);
         } elseif ($item['title'] || $item['subtitle']) {
