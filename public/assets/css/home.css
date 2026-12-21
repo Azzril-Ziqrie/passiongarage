@@ -293,7 +293,5 @@ a.announce__msg:hover{text-decoration:underline;text-underline-offset:3px}
 
 /* ── tulisan berjalan "PASSION GARAGE" di bawah banner ── */
 .brand-ticker{overflow:hidden;padding:clamp(18px,2.4vw,30px) 0;white-space:nowrap}
-.brand-ticker__track{display:flex;width:max-content;animation:brand-ticker 60s linear infinite}
+.brand-ticker__track{display:flex;width:max-content}
 .brand-ticker__track span{padding:0 clamp(18px,2.6vw,36px);font-size:var(--home-text);font-weight:700;letter-spacing:.02em;text-transform:uppercase}
-@keyframes brand-ticker{to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.brand-ticker__track{animation:none}}

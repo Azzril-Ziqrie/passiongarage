@@ -331,7 +331,6 @@ button{cursor:pointer;background:none;border:none}
 /* Hover: foto pertama memudar keluar tepat saat foto kedua memudar masuk (jumlah opacity tetap 1).
    Keduanya multiply, jadi kalau ditumpuk tanpa memudarkan yang pertama, gambar tampak gelap/dobel. */
 @media(hover:hover){
-  .product-card:hover .product-tile:not(:has(.alt)) img{transform:scale(1.03)}
   .product-card:hover .product-tile:has(.alt) img:not(.alt){opacity:0}
   .product-card:hover .product-tile .alt{opacity:1}
   .product-card.is-sold-out:hover .product-tile .alt{opacity:.55}

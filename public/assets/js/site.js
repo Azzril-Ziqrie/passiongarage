@@ -283,10 +283,6 @@
       M.animate(el, { opacity: 1, y: 0 }, { duration: 0.8, delay: delay, ease: smooth });
     }, { margin: '0px 0px -8% 0px' });
 
-    M.press('.product-tile', function (el) {   // umpan balik instan, lepas dengan pegas
-      M.animate(el, { scale: 0.985 }, { duration: 0.12 });
-      return function () { M.animate(el, { scale: 1 }, spring); };
-    });
   });
 
   window.Site = {

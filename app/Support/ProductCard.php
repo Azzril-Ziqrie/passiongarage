@@ -33,7 +33,7 @@ final readonly class ProductCard
             $badges .= '<span class="product-badge product-badge--sale">−'.$price['discountPct'].'%</span>';
         }
 
-        $html = '<a class="product-card reveal'.($soldOut ? ' is-sold-out' : '').'" href="'.esc($link).'"><div class="product-tile">';
+        $html = '<a class="product-card'.($soldOut ? ' is-sold-out' : '').'" href="'.esc($link).'"><div class="product-tile">';
         $html .= $badges !== '' ? '<div class="product-badges">'.$badges.'</div>' : '';
         $thumbnail = (string) ($product['thumbnail'] ?? '') ?: asset('assets/images/placeholder.png');
         $html .= '<img src="'.esc($thumbnail).'" alt="'.esc($name).'" loading="lazy" decoding="async">';

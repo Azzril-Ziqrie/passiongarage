@@ -134,7 +134,7 @@
       </nav>
     </div>
 
-    <section class="shelf" id="products" aria-label="Products" @if (!$isFiltered) data-slider @endif>
+    <section class="shelf" id="products" aria-label="Products">
       <div class="shelf-head">
         @if ($isFiltered)
           <div class="shelf-title">
@@ -144,7 +144,6 @@
           </div>
         @else
           <div class="shelf-title">Products ({{ count($products) }})</div>
-          @include('partials.slider_nav', ['what' => 'products'])
         @endif
       </div>
 
@@ -158,7 +157,7 @@
         </p>
       @elseif ($productsBefore)
         {{-- beranda: satu baris yang digeser; hasil filter/pencarian: grid --}}
-        <div @if ($isFiltered) class="product-grid" @else class="product-row" data-strip role="region" aria-label="Products row" tabindex="0" @endif>
+        <div class="product-grid">
           @foreach ($productsBefore as $product)
             {!! renderProductCard($product) !!}
           @endforeach
@@ -172,11 +171,8 @@
       @include('partials.home_community', ['community' => $community, 'title' => $communityTitle])
 
       @if ($productsAfter)
-      <section class="shelf" aria-label="More products" data-slider>
-        <div class="shelf-head shelf-head--nav">
-          @include('partials.slider_nav', ['what' => 'products'])
-        </div>
-        <div class="product-row" data-strip role="region" aria-label="More products row" tabindex="0">
+      <section class="shelf" aria-label="More products">
+        <div class="product-grid">
           @foreach ($productsAfter as $product)
             {!! renderProductCard($product) !!}
           @endforeach
