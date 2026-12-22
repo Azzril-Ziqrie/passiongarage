@@ -157,7 +157,7 @@
         </p>
       @elseif ($productsBefore)
         {{-- beranda: satu baris yang digeser; hasil filter/pencarian: grid --}}
-        <div class="product-grid">
+        <div class="product-grid{{ $isFiltered ? '' : ' product-grid--swipe' }}">
           @foreach ($productsBefore as $product)
             {!! renderProductCard($product) !!}
           @endforeach
@@ -172,7 +172,7 @@
 
       @if ($productsAfter)
       <section class="shelf" aria-label="More products">
-        <div class="product-grid">
+        <div class="product-grid product-grid--swipe">
           @foreach ($productsAfter as $product)
             {!! renderProductCard($product) !!}
           @endforeach
