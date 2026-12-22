@@ -156,7 +156,7 @@
           @endif
         </p>
       @elseif ($productsBefore)
-        {{-- beranda: satu baris yang digeser; hasil filter/pencarian: grid --}}
+        {{-- beranda: baris produk (lihat partial); hasil filter/pencarian: grid biasa --}}
         @if ($isFiltered)
         <div class="product-grid">
           @foreach ($productsBefore as $product)
@@ -166,6 +166,9 @@
         @else
           @include('partials.product_lanes', ['items' => $productsBefore])
         @endif
+      @endif
+      @if (!$isFiltered && $products && !($community && $productsAfter))
+        <div class="shop-all"><a class="btn" href="{{ url('shop') }}">Shop All</a></div>
       @endif
     </section>
 
@@ -177,6 +180,7 @@
       @if ($productsAfter)
       <section class="shelf" aria-label="More products">
         @include('partials.product_lanes', ['items' => $productsAfter])
+        <div class="shop-all"><a class="btn" href="{{ url('shop') }}">Shop All</a></div>
       </section>
       @endif
     @endif

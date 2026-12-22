@@ -296,12 +296,19 @@ a.announce__msg:hover{text-decoration:underline;text-underline-offset:3px}
 .brand-ticker__track{display:flex;width:max-content}
 .brand-ticker__track span{padding:0 clamp(18px,2.6vw,36px);font-size:var(--home-text);font-weight:700;letter-spacing:.02em;text-transform:uppercase}
 
-/* ── produk beranda: desktop grid biasa; mobile 3 baris, tiap baris digeser sendiri (tanpa animasi/snap) ── */
+/* ── produk beranda ──
+   Desktop: tanpa geser, maksimal 2 baris per bagian (8 produk; 6 di layar sedang), sisanya lewat tombol Shop All.
+   Mobile: 3 baris, tiap baris digeser sendiri dan berhenti per 2 produk; tanpa margin negatif supaya produk ke-3 tidak mengintip. */
 .product-lane{display:contents}
 .product-cell{min-width:0}
+.shop-all{display:flex;justify-content:center;margin-top:40px}
+@media(min-width:1101px){.product-cell--over8{display:none}}
+@media(min-width:701px) and (max-width:1100px){.product-cell--over6{display:none}}
 @media(max-width:700px){
+  .shop-all{display:none}
   .product-grid--lanes{display:flex;flex-direction:column;gap:20px;grid-template-columns:none}
-  .product-lane{display:flex;gap:8px;overflow-x:auto;margin:0 calc(-1 * var(--gutter));padding:0 var(--gutter);scroll-snap-type:none;scroll-behavior:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .product-lane{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
   .product-lane::-webkit-scrollbar{display:none}
-  .product-cell{flex:0 0 44%}
+  .product-cell{flex:0 0 calc((100% - 8px) / 2)}
+  .product-cell:nth-child(odd){scroll-snap-align:start}
 }
