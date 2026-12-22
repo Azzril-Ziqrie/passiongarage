@@ -298,7 +298,7 @@ a.announce__msg:hover{text-decoration:underline;text-underline-offset:3px}
 
 /* ── mobile: produk 3 baris, digeser ke samping (tanpa animasi) ── */
 @media(max-width:700px){
-  .product-grid--swipe{grid-template-columns:none;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:44%;gap:20px 8px;margin:0 calc(-1 * var(--gutter));padding:0 var(--gutter);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:var(--gutter);scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .product-grid--swipe{grid-template-columns:none;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:44%;gap:20px 8px;margin:0 calc(-1 * var(--gutter));padding:0 var(--gutter);overflow-x:auto;scroll-snap-type:none;scroll-behavior:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
   .product-grid--swipe::-webkit-scrollbar{display:none}
-  .product-grid--swipe > *{scroll-snap-align:start;min-width:0}
+  .product-grid--swipe > *{min-width:0}
 }
