@@ -18,6 +18,10 @@ final readonly class GetAnnouncementSettings
     {
         $saved = $this->settings->adminJson($key);
 
-        return is_array($saved) ? AnnouncementRules::normalize($saved) : AnnouncementRules::DEFAULTS;
+        if (is_array($saved)) {
+            return AnnouncementRules::normalize($saved);
+        }
+
+        return $key === AnnouncementRules::TICKER_KEY ? AnnouncementRules::TICKER_DEFAULTS : AnnouncementRules::DEFAULTS;
     }
 }

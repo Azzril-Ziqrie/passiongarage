@@ -75,6 +75,7 @@ final readonly class BuildHomePage
             'communityTitle'  => $settings['title'],
             'gate'            => $this->currency->gateModel(),
             'announce'        => $this->getAnnouncement->handle(),
+            'tickerAnnounce'  => $this->getAnnouncement->handle(AnnouncementRules::TICKER_KEY),
             'journal'         => $journal,
             'heroSlides'      => $heroSlides,
             'heroPoster'      => $heroPoster,

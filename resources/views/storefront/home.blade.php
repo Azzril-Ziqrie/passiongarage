@@ -114,12 +114,12 @@
       @include('partials.home_journal', ['journal' => $journal])
     @endif
 
-    {{-- tulisan berjalan di bawah banner --}}
-    <div class="brand-ticker" aria-hidden="true">
-      <div class="brand-ticker__track">
-        @for ($i = 0; $i < 24; $i++)<span>PASSION GARAGE</span>@endfor
-      </div>
+    {{-- tulisan berjalan di bawah banner (diatur dari /admin/dashboard-announcement) --}}
+    @if ($tickerAnnounce)
+    <div class="ticker-bar">
+      @include('partials.announcement', ['announce' => $tickerAnnounce, 'inline' => true])
     </div>
+    @endif
 
     @if ($mediaTop)
     <section class="media" aria-label="Highlights">{!! $mediaTop !!}</section>

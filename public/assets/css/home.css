@@ -291,10 +291,10 @@ a.announce__msg:hover{text-decoration:underline;text-underline-offset:3px}
   .announce--marquee .announce__group[aria-hidden]{display:none}
 }
 
-/* ── tulisan berjalan "PASSION GARAGE" di bawah banner ── */
-.brand-ticker{overflow:hidden;padding:clamp(18px,2.4vw,30px) 0;white-space:nowrap}
-.brand-ticker__track{display:flex;width:max-content}
-.brand-ticker__track span{padding:0 clamp(18px,2.6vw,36px);font-size:var(--home-text);font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+/* ── tulisan berjalan di bawah banner: announcement bar tanpa garis, huruf tebal (diatur dari admin) ── */
+.ticker-bar{padding:clamp(10px,1.6vw,20px) 0}
+.ticker-bar .announce.announce--inline{border:0;font-size:var(--home-text);font-weight:700;letter-spacing:.02em}
+.ticker-bar .announce__sep{visibility:hidden}
 
 /* ── produk beranda ──
    Desktop: tanpa geser, maksimal 2 baris per bagian (8 produk; 6 di layar sedang), sisanya lewat tombol Shop All.

@@ -18,10 +18,14 @@ final readonly class AnnouncementRules
     /** Bar kedua: menempel di atas section Community di beranda. Pengaturannya sama, key terpisah. */
     public const COMMUNITY_KEY = 'announcement_community';
 
+    /** Bar ketiga: tulisan berjalan di bawah banner hero. */
+    public const TICKER_KEY = 'announcement_ticker';
+
     /** Nilai field "bar" di form admin → key admin_settings. */
     public const BARS = [
         'top' => self::KEY,
         'community' => self::COMMUNITY_KEY,
+        'ticker' => self::TICKER_KEY,
     ];
 
     public const ANIMATIONS = [
@@ -38,6 +42,15 @@ final readonly class AnnouncementRules
         'link' => '',
         'animation' => 'marquee',
         'speed' => 25,
+    ];
+
+    /** Bar bawah banner sudah tampil sebelum bisa diatur dari admin, jadi default-nya menyala. */
+    public const TICKER_DEFAULTS = [
+        'enabled' => true,
+        'messages' => ['PASSION GARAGE', 'PASSION GARAGE', 'PASSION GARAGE', 'PASSION GARAGE', 'PASSION GARAGE', 'PASSION GARAGE'],
+        'link' => '',
+        'animation' => 'marquee',
+        'speed' => 30,
     ];
 
     /** Animasi yang menampilkan satu pesan sekaligus dan berganti tiap $speed detik. */
