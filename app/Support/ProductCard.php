@@ -36,9 +36,11 @@ final readonly class ProductCard
         $html = '<a class="product-card'.($soldOut ? ' is-sold-out' : '').'" href="'.esc($link).'"><div class="product-tile">';
         $html .= $badges !== '' ? '<div class="product-badges">'.$badges.'</div>' : '';
         $thumbnail = (string) ($product['thumbnail'] ?? '') ?: asset('assets/images/placeholder.png');
-        $html .= '<img src="'.esc($thumbnail).'" alt="'.esc($name).'" loading="lazy" decoding="async">';
+        $html .= '<img src="'.esc(CardImage::for($thumbnail)).'" alt="'.esc($name).'" loading="lazy" decoding="async">';
         if (! empty($product['hover_image'])) {
-            $html .= '<img class="alt" src="'.esc($product['hover_image']).'" alt="" loading="lazy" decoding="async">';
+            // Foto hover tidak pernah terlihat di layar sentuh: di sana diganti gambar 1px supaya tidak diunduh.
+            $html .= '<picture><source media="(hover: none)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">'
+                .'<img class="alt" src="'.esc(CardImage::for((string) $product['hover_image'])).'" alt="" loading="lazy" decoding="async"></picture>';
         }
         $html .= '</div><div class="product-info"><div class="product-name">'.esc($name).'</div><div class="product-price">';
         if ($price['hasDiscount'] && ! $soldOut) {

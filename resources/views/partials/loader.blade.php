@@ -210,8 +210,9 @@
   var intro = createLogoIntro();
   whenLogoReady(function () { intro.play(TIMING, onIntroDone); });
 
-  if (document.readyState === 'complete') onPageReady();
-  else window.addEventListener('load', onPageReady);
+  // cukup menunggu halaman tersusun: gambar & video dimuat di belakang, tidak menahan layar
+  if (document.readyState !== 'loading') onPageReady();
+  else document.addEventListener('DOMContentLoaded', onPageReady);
 
   // Kembali ke beranda dengan tombol Back (bfcache): jangan tertinggal di layar loading
   window.addEventListener('pageshow', function (e) { if (e.persisted) hide(); });
