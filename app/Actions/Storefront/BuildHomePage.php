@@ -75,7 +75,7 @@ final readonly class BuildHomePage
             'communityTitle'  => $settings['title'],
             'gate'            => $this->currency->gateModel(),
             'announce'        => $this->getAnnouncement->handle(),
-            'tickerAnnounce'  => $this->getAnnouncement->handle(AnnouncementRules::TICKER_KEY),
+            'tickerAnnounce'  => $this->tickerAnnouncement(),
             'journal'         => $journal,
             'heroSlides'      => $heroSlides,
             'heroPoster'      => $heroPoster,
@@ -90,6 +90,18 @@ final readonly class BuildHomePage
                 'priceRange' => '$$',
             ],
         ];
+    }
+
+    /** Bar bawah banner; mode berjalan mengulang pesan supaya layar selalu terisi penuh. */
+    private function tickerAnnouncement(): ?array
+    {
+        $ticker = $this->getAnnouncement->handle(AnnouncementRules::TICKER_KEY);
+        if ($ticker !== null && $ticker['animation'] === 'marquee') {
+            $times = (int) ceil(AnnouncementRules::TICKER_MIN_ITEMS / count($ticker['messages']));
+            $ticker['messages'] = array_merge(...array_fill(0, $times, $ticker['messages']));
+        }
+
+        return $ticker;
     }
 
     /** "new-arrivals" → "NEW ARRIVALS" (dulu slugToLabel() di index.php). */

@@ -47,11 +47,14 @@ final readonly class AnnouncementRules
     /** Bar bawah banner sudah tampil sebelum bisa diatur dari admin, jadi default-nya menyala. */
     public const TICKER_DEFAULTS = [
         'enabled' => true,
-        'messages' => ['PASSION GARAGE', 'PASSION GARAGE', 'PASSION GARAGE', 'PASSION GARAGE', 'PASSION GARAGE', 'PASSION GARAGE'],
+        'messages' => ['PASSION GARAGE'],
         'link' => '',
         'animation' => 'marquee',
-        'speed' => 30,
+        'speed' => 60,
     ];
+
+    /** Ticker bawah banner mengulang pesannya sampai sebanyak ini, supaya rapat tanpa celah kosong. */
+    public const TICKER_MIN_ITEMS = 12;
 
     /** Animasi yang menampilkan satu pesan sekaligus dan berganti tiap $speed detik. */
     public const ROTATING = ['slide', 'fade', 'drift'];
