@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -307,9 +308,9 @@ final readonly class ShippingService
                 .'&offset='.$offset;
 
             try {
-                $response = Http::withHeaders(['key' => (string) $config['api_key'], 'Accept' => 'application/json'])
+                $response = $this->sendWithKeys(static fn (string $key): Response => Http::withHeaders(['key' => $key, 'Accept' => 'application/json'])
                     ->timeout(self::TIMEOUT_SECONDS)
-                    ->get($url);
+                    ->get($url));
             } catch (ConnectionException $e) {
                 return ['status' => 500, 'body' => [
                     'success' => false,
@@ -375,10 +376,10 @@ final readonly class ShippingService
             $url = rtrim((string) $config['base_url'], '/').'/calculate/'.$endpoint;
 
             try {
-                $response = Http::asForm()
-                    ->withHeaders(['key' => (string) $config['api_key'], 'Accept' => 'application/json'])
+                $response = $this->sendWithKeys(static fn (string $key): Response => Http::asForm()
+                    ->withHeaders(['key' => $key, 'Accept' => 'application/json'])
                     ->timeout(self::TIMEOUT_SECONDS)
-                    ->post($url, $requestPayload);
+                    ->post($url, $requestPayload));
             } catch (ConnectionException $e) {
                 return ['status' => 500, 'body' => [
                     'success' => false,
@@ -405,6 +406,36 @@ final readonly class ShippingService
         } catch (Throwable $e) {
             return $this->exceptionResponse($e);
         }
+    }
+
+    /**
+     * RAJAONGKIR_API_KEY boleh berisi beberapa key dipisah koma. Key berikutnya dipakai hanya kalau key
+     * sebelumnya ditolak (kuota habis atau key diblokir); error lain langsung dikembalikan.
+     *
+     * @param callable(string): Response $send
+     */
+    private function sendWithKeys(callable $send): Response
+    {
+        $keys = array_values(array_filter(array_map('trim', explode(',', (string) $this->config()['api_key'])))) ?: [''];
+
+        foreach ($keys as $index => $key) {
+            $response = $send($key);
+            if (! $this->isKeyRejected($response)) {
+                break;
+            }
+            Log::error('[rajaongkir] API key #'.($index + 1).' rejected (HTTP '.$response->status().')');
+        }
+
+        return $response;
+    }
+
+    private function isKeyRejected(Response $response): bool
+    {
+        if (in_array($response->status(), [401, 403, 429], true)) {
+            return true;
+        }
+
+        return ! $response->successful() && str_contains(strtolower((string) $response->json('meta.message')), 'limit');
     }
 
     /** Sama dengan set_exception_handler endpoint lama. */

@@ -112,6 +112,17 @@ final class LaunchFixesTest extends TestCase
         Http::assertSentCount(2);
     }
 
+    public function test_rajaongkir_moves_to_the_backup_key_when_quota_is_gone(): void
+    {
+        config(['passion.rajaongkir.api_key' => 'first, second']);
+        Http::fake(fn ($request) => $request->header('key')[0] === 'first'
+            ? Http::response(['meta' => ['message' => 'Daily limit exceeded']], 429)
+            : Http::response(['data' => [['service' => 'REG', 'cost' => 16000]]]));
+
+        $this->assertSame(16000.0, app(ComputeServerShippingCost::class)->handle('domestic', '1', 'jne', 'REG', 1000));
+        Http::assertSentCount(2);
+    }
+
     public function test_signed_kasera_webhook_uses_payment_request_id(): void
     {
         config(['passion.kasera.webhook_secret' => 'whsec_local']);
