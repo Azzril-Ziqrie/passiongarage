@@ -389,18 +389,16 @@
       </div>
 
       <div class="panel">
-        <div class="panel-head">Payment Proof & Actions</div>
+        <div class="panel-head">Payment Actions</div>
         <div class="panel-body">
-          <div class="proof-box">
-            @if (!empty($order['payment_proof_path']))
+          @if (!empty($order['payment_proof_path']))
+            <div class="proof-box">
               <p style="margin-top:0;">Payment proof uploaded.</p>
               <div class="btns">
                 <a class="btn-secondary" href="{{ asset($order['payment_proof_path']) }}" target="_blank">View Payment Proof</a>
               </div>
-            @else
-              <p style="margin:0;">No payment proof uploaded yet.</p>
-            @endif
-          </div>
+            </div>
+          @endif
 
           @if (in_array($paymentStatus, ['pending', 'waiting_verification'], true))
             <div style="margin-top:18px;">
