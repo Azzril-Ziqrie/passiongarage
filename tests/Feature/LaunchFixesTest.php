@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use App\Services\ShippingService;
 use RuntimeException;
 use Tests\TestCase;
@@ -109,5 +110,32 @@ final class LaunchFixesTest extends TestCase
         $this->travel(25)->hours();
         $this->assertSame(16000.0, $cost());
         Http::assertSentCount(2);
+    }
+
+    public function test_signed_kasera_webhook_uses_payment_request_id(): void
+    {
+        config(['passion.kasera.webhook_secret' => 'whsec_local']);
+        $number = 'ORD-HOOK-'.uniqid();
+        $orderId = (int) DB::table('orders')->insertGetId([
+            'order_number' => $number, 'full_name' => 'T', 'email' => 't@example.test',
+            'payment_status' => 'pending', 'grand_total' => 1, 'kasera_payment_request_id' => 'payreq_new',
+        ]);
+        $send = function (string $type, string $status, string $requestId) use ($number): void {
+            $body = json_encode(['type' => $type, 'data' => ['payment_request_id' => $requestId, 'external_id' => $number, 'status' => $status]]);
+            $t = time();
+            $this->call('POST', '/kasera-webhook.php', server: [
+                'HTTP_KASERA_SIGNATURE_V1' => "t={$t},v1=".hash_hmac('sha256', "{$t}.{$body}", 'whsec_local'),
+            ], content: $body)->assertOk();
+        };
+        $order = fn (): object => DB::table('orders')->where('id', $orderId)->first();
+
+        // Tagihan lama yang kedaluwarsa tidak boleh mematikan tagihan yang lebih baru.
+        $send('payment.expired', 'expired', 'payreq_old');
+        $this->assertSame('pending', $order()->payment_status);
+
+        Mail::fake();
+        $send('payment.paid', 'succeeded', 'payreq_new');
+        $this->assertSame('paid', $order()->payment_status);
+        $this->assertSame('payreq_new', $order()->payment_reference);
     }
 }

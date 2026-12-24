@@ -52,11 +52,26 @@ final readonly class BuildOrderSheet
             'itemCount' => $itemCount,
             'currency' => (string) $order['currency'],
             'phone' => $phone,
-            'phoneDigits' => (string) preg_replace('/\D+/', '', $phone),
+            'phoneDigits' => $this->whatsappDigits($phone),
             'address' => $address,
             'delivery' => $delivery,
             'shipped' => in_array($order['fulfillment_status'], ['shipped', 'completed'], true),
             'contactName' => strtoupper($firstName !== false && $firstName !== '' ? $firstName : 'customer'),
         ];
+    }
+
+    /** wa.me wajib berkode negara: nomor lokal 08… dibaca WhatsApp sebagai username. */
+    private function whatsappDigits(string $phone): string
+    {
+        $digits = (string) preg_replace('/\D+/', '', $phone);
+        if (str_starts_with($digits, '0')) {
+            return '62'.substr($digits, 1);
+        }
+        // Ditulis tanpa 0 maupun kode negara (812…): hanya nomor seluler Indonesia yang berawalan 8.
+        if (str_starts_with($digits, '8') && ! str_starts_with(trim($phone), '+')) {
+            return '62'.$digits;
+        }
+
+        return $digits;
     }
 }

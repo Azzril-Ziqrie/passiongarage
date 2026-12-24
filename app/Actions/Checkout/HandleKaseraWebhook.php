@@ -78,6 +78,9 @@ final readonly class HandleKaseraWebhook
             $isPaid = in_array($event, self::PAID_EVENTS, true) || $this->kasera->isPaidStatus($txStatus);
             $isExpired = in_array($event, self::EXPIRED_EVENTS, true) || $txStatus === 'expired';
 
+            // ID transaksi: dokumentasi Kasera memakai data.payment_request_id (data.id dibiarkan sebagai cadangan).
+            $requestId = (string) ($data['payment_request_id'] ?? $data['id'] ?? '');
+
             // Link pembayaran (invoice Paxel): external_id berawalan PAY-, bukan nomor order.
             if (str_starts_with((string) $orderNumber, 'PAY-')) {
                 if ($isPaid) {
@@ -91,7 +94,7 @@ final readonly class HandleKaseraWebhook
                 $orderId = (int) DB::table('orders')->where('order_number', $orderNumber)->value('id');
                 if ($orderId > 0) {
                     // Idempotent: webhook yang dikirim ulang tidak memproses order yang sudah lunas lagi.
-                    $paid = $this->markOrderPaid->handle($orderId, self::PROVIDER, (string) ($data['id'] ?? ''), 'Payment confirmed via Kasera Webhook');
+                    $paid = $this->markOrderPaid->handle($orderId, self::PROVIDER, $requestId, 'Payment confirmed via Kasera Webhook');
                     if (!$paid['already_paid']) {
                         $this->kasera->sendInvoiceSafe($orderId);
                     }
@@ -101,7 +104,7 @@ final readonly class HandleKaseraWebhook
                     "UPDATE orders SET payment_status = 'expired', updated_at = NOW() WHERE order_number = ? AND payment_status = 'pending'
                      AND (? = '' OR kasera_payment_request_id = ?)",
                     // Transaksi lama yang kedaluwarsa tidak boleh mematikan transaksi yang lebih baru.
-                    [$orderNumber, (string) ($data['id'] ?? ''), (string) ($data['id'] ?? '')]
+                    [$orderNumber, $requestId, $requestId]
                 );
             }
 
