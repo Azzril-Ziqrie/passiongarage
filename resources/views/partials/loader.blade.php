@@ -189,7 +189,7 @@
 
   /* ── Tampil / sembunyi: tunggu halaman siap DAN logo selesai terbentuk ───── */
 
-  var MAX_WAIT_MS = 8000; // jaring pengaman: jangan pernah mengunci layar
+  var MAX_WAIT_MS = 4000; // jaring pengaman: jangan pernah mengunci layar
   var pageReady = false, introDone = false, videoReady = false;
   var failsafe = setTimeout(hide, MAX_WAIT_MS);
 
