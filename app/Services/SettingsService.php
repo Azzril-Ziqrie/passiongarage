@@ -41,14 +41,20 @@ final readonly class SettingsService
     public function adminValue(string $key): ?string
     {
         try {
-            $value = DB::table('admin_settings')->where('setting_key', $key)->value('setting_value');
-
-            return $value === null ? null : (string) $value;
+            return $this->adminValueOrFail($key);
         } catch (Throwable $e) {
             Log::error('[settings] read '.$key.' failed: '.$e->getMessage());
 
             return null;
         }
+    }
+
+    /** Seperti adminValue(), tapi query gagal tetap dilempar supaya bisa dibedakan dari "belum ada". */
+    public function adminValueOrFail(string $key): ?string
+    {
+        $value = DB::table('admin_settings')->where('setting_key', $key)->value('setting_value');
+
+        return $value === null ? null : (string) $value;
     }
 
     /** admin_settings sebagai JSON → array, atau null. */
