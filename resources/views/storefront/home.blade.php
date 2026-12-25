@@ -105,6 +105,11 @@
           if (s.tagName === 'VIDEO' && !still) { pickSrc(s); s.play().catch(function () {}); }
         });
         show();
+        // Kembali lewat Back: sebagian browser HP membiarkan video berhenti (hero tampak kosong).
+        addEventListener('pageshow', function (e) {
+          var s = slides[cur];
+          if (e.persisted && s.tagName === 'VIDEO' && !still) s.play().catch(function () {});
+        });
       })();
       </script>
     </section>

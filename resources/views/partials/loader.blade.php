@@ -76,6 +76,10 @@
   var logo   = document.getElementById('loaderLogo');
   if (!loader || !canvas || !logo) return;
 
+  // Kembali lewat Back / Forward: jangan tampilkan layar loading lagi.
+  var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (navEntry && navEntry.type === 'back_forward') { loader.style.display = 'none'; return; }
+
   /* ── Intro logo: partikel → logo ─────────────────────────── */
 
   var TIMING       = { duration: 1050, stagger: 380 }; // ms; total ±1,4 detik sampai logo utuh
@@ -186,20 +190,43 @@
   /* ── Tampil / sembunyi: tunggu halaman siap DAN logo selesai terbentuk ───── */
 
   var MAX_WAIT_MS = 8000; // jaring pengaman: jangan pernah mengunci layar
-  var pageReady = false, introDone = false;
+  var pageReady = false, introDone = false, videoReady = false;
   var failsafe = setTimeout(hide, MAX_WAIT_MS);
 
   function hide() {
     clearTimeout(failsafe);
+    if (loader.classList.contains('hidden')) return;
     loader.classList.add('hidden');
+    // video hero sudah jalan di balik layar: mulai lagi dari awal
+    var video = document.querySelector('.hero video.is-active');
+    if (video && video.readyState > 0) video.currentTime = 0;
   }
 
   function hideWhenBothReady() {
-    if (pageReady && introDone) hide();
+    if (pageReady && introDone && videoReady) hide();
   }
 
   function onIntroDone() { introDone = true; hideWhenBothReady(); }
-  function onPageReady() { pageReady = true; hideWhenBothReady(); }
+  function onPageReady() { pageReady = true; waitForHeroVideo(); hideWhenBothReady(); }
+
+  /** Tunggu video hero selesai diunduh. Batas terlama tetap MAX_WAIT_MS. */
+  function waitForHeroVideo() {
+    var video = document.querySelector('.hero video');
+    // tidak ada video, atau tidak dimuat (reduced motion): tidak ada yang ditunggu
+    if (!video || !video.getAttribute('src')) { videoReady = true; return; }
+    video.preload = 'auto';
+    var since = Date.now();
+    var poll = setInterval(function () {
+      var buffered = video.buffered;
+      var complete = video.duration > 0 && buffered.length > 0 && buffered.end(buffered.length - 1) >= video.duration - 0.25;
+      // browser berhenti mengunduh sendiri (mis. hemat data) atau video gagal: jangan ditunggu
+      var gaveUp = !!video.error || (video.networkState === 1 && Date.now() - since > 1500);
+      if (!complete && !gaveUp && !loader.classList.contains('hidden')) return;
+      clearInterval(poll);
+      videoReady = true;
+      hideWhenBothReady();
+    }, 150);
+  }
 
   function whenLogoReady(fn) {
     if (logo.complete && logo.naturalWidth) { fn(); return; }

@@ -96,6 +96,14 @@
     });
   });
 
+  /* Tombol Back memulihkan halaman persis seperti saat ditinggal (bfcache): menu/panel yang masih terbuka
+     membuat halaman gelap, buram, dan tidak bisa di-scroll. Tutup semuanya. */
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    closeAll();
+    if (searchBar) searchBar.classList.remove('is-open');
+  });
+
   /** Kirim isi keranjang ke sesi server (checkout.php membaca $_SESSION['guest_cart']). */
   function syncCart() {
     if (!cart) return Promise.resolve();
