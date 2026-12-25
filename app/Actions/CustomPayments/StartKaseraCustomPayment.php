@@ -57,9 +57,19 @@ final readonly class StartKaseraCustomPayment
             if (! empty($payment['payer_phone'])) {
                 $customer['phone'] = $this->kasera->normalizePhoneE164((string) $payment['payer_phone']);
             }
-            $response = $this->kasera->createTransaction([
+            $description = (string) $payment['title'];
+            $delivery = [];
+            $deliveryDate = $this->kasera->deliveryDate($amount);
+            if ($deliveryDate !== null) {
+                $delivery = ['delivery_date' => $deliveryDate, 'delivery_terms_shown' => true];
+                // Kasera meminta description minimal 10 karakter untuk pembayaran ini.
+                if (mb_strlen($description) < 10) {
+                    $description = 'Invoice '.$reference.' - '.$description;
+                }
+            }
+            $response = $this->kasera->createTransaction($delivery + [
                 'amount' => $amount,
-                'description' => mb_substr((string) $payment['title'], 0, 120),
+                'description' => mb_substr($description, 0, 120),
                 'external_id' => $reference,
                 'merchant_ref' => $reference,
                 'customer' => $customer,

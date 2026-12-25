@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Pay;
 
 use App\Actions\CustomPayments\FindCustomPayment;
 use App\Actions\CustomPayments\SyncKaseraCustomPayment;
+use App\Services\KaseraClient;
 use App\Support\ShippingCarriers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -16,6 +17,7 @@ final readonly class ShowPayLinkController
     public function __construct(
         private FindCustomPayment $findCustomPayment,
         private SyncKaseraCustomPayment $syncKasera,
+        private KaseraClient $kasera,
     ) {}
 
     public function __invoke(Request $request, string $reference): View
@@ -36,6 +38,7 @@ final readonly class ShowPayLinkController
         return view('pay.show', [
             'payment' => $payment,
             'expired' => $expired,
+            'deliveryDate' => $this->kasera->deliveryDate((int) ($payment['amount_idr'] ?? 0)),
             'error' => (string) $request->session()->get('pay_error', ''),
         ]);
     }

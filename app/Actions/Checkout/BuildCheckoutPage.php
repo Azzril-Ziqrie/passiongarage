@@ -122,6 +122,7 @@ final readonly class BuildCheckoutPage
             'kSteps' => [],
             'kExpiresAt' => '',
             'kAmountIdr' => 0,
+            'kDeliveryDate' => null,
             'kaseraEnabled' => $this->kasera->isEnabled(),
             'kaseraMethods' => [],
         ];
@@ -165,6 +166,9 @@ final readonly class BuildCheckoutPage
             'kSteps' => is_array($kData['instructions']['steps'] ?? null) ? $kData['instructions']['steps'] : [],
             'kExpiresAt' => (string) ($kData['expires_at'] ?? ''),
             'kAmountIdr' => $this->kasera->amountIdr($payOrder), // nominal yang benar-benar ditagih Kasera (selalu IDR)
+            'kDeliveryDate' => $data['kaseraEnabled']
+                ? $this->kasera->deliveryDate($this->kasera->amountIdr($payOrder), $payOrder['created_at'] ?? null)
+                : null,
             'kaseraMethods' => $listMethods ? $this->kasera->enabledMethods() : [],
         ]);
     }

@@ -259,6 +259,10 @@ apple-pay-button{--apple-pay-button-width:100%;--apple-pay-button-height:44px;--
           <div class="alert alert--error" role="alert">{{ $payError }}</div>
         @endif
 
+        @if ($kDeliveryDate)
+          <p class="pay-note">Scheduled delivery date: <strong>{{ date('d F Y', strtotime($kDeliveryDate)) }}</strong></p>
+        @endif
+
         @if ($showKasera)
         <div class="pay-head">
           <h2 class="sec-title">{{ $kLabel }}</h2>

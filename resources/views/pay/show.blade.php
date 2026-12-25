@@ -97,6 +97,7 @@
       <div class="ok">Payment received. Thank you!</div>
     @elseif ($paxel)
       <section class="pay">
+        @if ($deliveryDate ?? null)<p class="note">Scheduled delivery date: <strong>{{ date('d F Y', strtotime($deliveryDate)) }}</strong></p>@endif
         <form method="POST" action="{{ url('pay/' . $payment['reference'] . '/kasera') }}">
           @csrf
           <button type="submit" class="btn">Pay {{ $total }}</button>

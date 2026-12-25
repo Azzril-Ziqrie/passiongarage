@@ -32,6 +32,8 @@ return [
         'api_base_url'   => 'https://pay.kasera.id/v1',
         'api_key'        => env('KASERA_API_KEY', ''),
         'webhook_secret' => env('KASERA_WEBHOOK_SECRET', ''),
+        // Hari dari order sampai tanggal pengiriman yang dijanjikan (dikirim ke Kasera untuk nominal di atas Rp1 juta).
+        'delivery_days'  => (int) env('KASERA_DELIVERY_DAYS', 3),
     ],
 
     'rajaongkir' => [

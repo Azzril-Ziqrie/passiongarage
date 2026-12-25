@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Actions\Orders\MarkOrderPaid;
 use App\Exceptions\KaseraApiException;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -32,6 +33,9 @@ final class KaseraClient
     private const SYNC_THROTTLE_SECONDS = 10;
 
     private const EXPIRES_IN_MINUTES = 60;
+
+    /** Di atas nominal ini Kasera mewajibkan delivery_date + delivery_terms_shown (422 kalau tidak ada). */
+    private const DELIVERY_DATE_ABOVE_IDR = 1000000;
 
     private const VA_PREFIX = 'va_';
 
@@ -230,6 +234,24 @@ final class KaseraClient
         return $method === 'qris' ? [1000, 10000000] : [10000, 10000000];
     }
 
+    /**
+     * Tanggal pengiriman yang dijanjikan (YYYY-MM-DD, WIB): tanggal order + passion.kasera.delivery_days,
+     * tidak pernah sebelum hari ini. null = nominal tidak mewajibkannya. Halaman bayar WAJIB menampilkan
+     * tanggal yang sama, karena payload menyatakan delivery_terms_shown.
+     */
+    public function deliveryDate(int $amountIdr, ?string $orderedAt = null): ?string
+    {
+        if ($amountIdr <= self::DELIVERY_DATE_ABOVE_IDR) {
+            return null;
+        }
+        $zone = 'Asia/Jakarta';
+        $date = ($orderedAt ? Carbon::parse($orderedAt)->setTimezone($zone) : Carbon::now($zone))
+            ->addDays((int) config('passion.kasera.delivery_days', 3))
+            ->toDateString();
+
+        return max($date, Carbon::now($zone)->toDateString());
+    }
+
     /** Status Kasera yang berarti sudah dibayar. */
     public function isPaidStatus(string $status): bool
     {
@@ -292,6 +314,12 @@ final class KaseraClient
             $payload['checkout'] = ['steps' => ['payment_method', 'payment']];
         }
 
+        $deliveryDate = $this->deliveryDate($amountIdr, $order['created_at'] ?? null);
+        if ($deliveryDate !== null) {
+            $payload['delivery_date'] = $deliveryDate;
+            $payload['delivery_terms_shown'] = true;
+        }
+
         return $payload;
     }
 
@@ -327,6 +355,10 @@ final class KaseraClient
         // Coba lagi setelah kedaluwarsa harus membuat transaksi baru, bukan mengulang yang lama.
         if (($order['payment_status'] ?? '') === 'expired') {
             $idempotencyKey .= '-r'.time();
+        }
+        // Body berbeda dengan key sama ditolak Kasera (409), jadi tanggal ikut masuk ke key.
+        if (isset($payload['delivery_date'])) {
+            $idempotencyKey .= '-d'.str_replace('-', '', $payload['delivery_date']);
         }
         $response = $this->createTransaction($payload, $idempotencyKey);
 
