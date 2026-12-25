@@ -46,7 +46,7 @@ final readonly class MarkOrderPaid
             foreach ($items as $item) {
                 $qty = (int) $item->quantity;
                 $affected = DB::update(
-                    'UPDATE product_sizes SET stock = stock - ?, updated_at = NOW()
+                    'UPDATE product_sizes SET stock = stock - ?
                      WHERE id = ? AND is_active = 1 AND stock >= ?',
                     [$qty, (int) $item->product_size_id, $qty]
                 );

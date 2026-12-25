@@ -107,7 +107,7 @@ final readonly class ApproveOrderPayment
         $quantity = (int) $item['quantity'];
         $affected = DB::update(
             'UPDATE product_sizes
-             SET stock = stock - ?, updated_at = NOW()
+             SET stock = stock - ?
              WHERE id = ? AND is_active = 1 AND stock >= ?',
             [$quantity, $sizeId, $quantity],
         );
